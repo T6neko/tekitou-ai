@@ -1633,6 +1633,16 @@ $('wipe').onclick = ()=>{
   applyTheme(); applyFont(); render(); updatePlugBtn(); if($('autoSend')) $('autoSend').checked = false; updateAcct();
 };
 
+// 画面の外（暗い部分）を押すと閉じる。ドラッグして外で離した場合は閉じない
+document.querySelectorAll('dialog').forEach(dl=>{
+  let down=false;
+  dl.addEventListener('mousedown', e=>{ down = e.target===dl; });
+  dl.addEventListener('click', e=>{ if(e.target===dl && down) dl.close(); down=false; });
+});
+(()=>{ let down=false; const lg=$('login');
+  lg.addEventListener('mousedown', e=>{ down = e.target===lg; });
+  lg.addEventListener('click', e=>{ if(e.target===lg && down) hideLogin(); down=false; });
+})();
 applyTheme(); applyFont(); updatePlugBtn(); updateAcct();
 if(!state.current && state.chats.length) state.current = state.chats[0].id;
 render();
