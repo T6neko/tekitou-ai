@@ -70,7 +70,7 @@
   #menu{border:0;background:none;font-size:19px;border-radius:8px;padding:4px 8px}
   #menu:hover{background:var(--hover)}
   #title{flex:1;font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #scroll{flex:1;overflow-y:auto;padding:12px 20px 24px}
+  #scroll{flex:1;overflow-y:auto;padding:12px 20px 24px;overflow-anchor:none}
   .col{max-width:760px;margin:0 auto}
   .hello{text-align:center;margin-top:12vh}
   .hello h1{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400;font-size:34px;margin:10px 0 6px}
@@ -1125,7 +1125,9 @@ $('title').title='クリックで名前を変更';
 $('q').oninput=renderList;
 $('toBottom').innerHTML = ico('bottom');
 $('toBottom').onclick=()=>{ $('scroll').scrollTo({top:1e9, behavior:'smooth'}); };
-$('scroll').addEventListener('scroll', ()=>{ const s=$('scroll'); $('toBottom').classList.toggle('show', s.scrollHeight-s.scrollTop-s.clientHeight>240); });
+let stick = true;   // 下まで読んでいるときだけ自動で追いかける（上に戻って読んでいるときは邪魔しない）
+function autoScroll(){ if(stick) $('scroll').scrollTop = 1e9; }
+$('scroll').addEventListener('scroll', ()=>{ const s=$('scroll'), d=s.scrollHeight-s.scrollTop-s.clientHeight; stick = d<80; $('toBottom').classList.toggle('show', d>240); }, {passive:true});
 
 function apiReady(){
   const s=state.settings, P=PROVIDERS[s.provider]||PROVIDERS.anthropic;
@@ -1213,7 +1215,7 @@ async function respond(c, text, files, opts){
   }
   const sum = det.querySelector('.sum'), tb = det.querySelector('.tbody');
   const live = document.createElement('div'); live.className='bubble';
-  w.append(det, live); box.appendChild(w); $('scroll').scrollTop = 1e9;
+  w.append(det, live); box.appendChild(w); stick = true; autoScroll();
 
   setBusy(true);
   ctrl = new AbortController();
@@ -1229,18 +1231,18 @@ async function respond(c, text, files, opts){
     let full = mkThought(c.type, text || '添付ファイル', Math.max(4, Math.round(dur/1400)));
     if(files.length) full = fileThoughts(files).join('\n\n')+'\n\n'+full;
     const sig = ctrl.signal;
-    let lastE = 0;
+    let lastE = 0, lastCut = -1;
     while(!sig.aborted && !skipped){
       const p = Math.min(1,(performance.now()-t0)/dur);
       const e = 1-Math.pow(1-p,1.4);
       lastE = e;
-      tb.textContent = full.slice(0, Math.floor(full.length*e));
-      tb.scrollTop = 1e9;
+      const cut = Math.floor(full.length*e);
+      if(cut!==lastCut){ lastCut = cut; const atEnd = tb.scrollHeight-tb.scrollTop-tb.clientHeight<40; tb.textContent = full.slice(0, cut); if(atEnd) tb.scrollTop = 1e9; }
       const reading = files.length && p<0.55;
       sum.textContent = (reading ? 'ファイルを読み込んでいます… '+Math.floor(p/0.55*100)+'% · ' : '考えています… ')+Math.floor(target*e).toLocaleString()+' トークン · '+Math.floor((performance.now()-t0)/1000)+'秒';
-      $('scroll').scrollTop = 1e9;
+      autoScroll();
       if(p>=1) break;
-      await new Promise(r=>setTimeout(r,50));
+      await new Promise(r=>setTimeout(r,120));
     }
     if(!sig.aborted){
       const frac = skipped ? Math.max(0.02, lastE) : 1;
@@ -1267,8 +1269,8 @@ async function respond(c, text, files, opts){
     const timer = setInterval(()=>{ sum.textContent = '考えています… '+Math.floor((performance.now()-t0)/1000)+'秒'; }, 500);
     try{
       await callProvider(hist, s, c.type==='search' ? SEARCH_SYS : personaSys(aizuchiSys(s)), EFFORT[ef].budget, ctrl.signal, u, {
-        think:t=>{ thought+=t; tb.textContent=thought; tb.scrollTop=1e9; },
-        text:t=>{ reply+=t; live.textContent=reply; $('scroll').scrollTop=1e9; }
+        think:t=>{ thought+=t; const atEnd = tb.scrollHeight-tb.scrollTop-tb.clientHeight<40; tb.textContent=thought; if(atEnd) tb.scrollTop=1e9; },
+        text:t=>{ reply+=t; live.textContent=reply; autoScroll(); }
       });
     }catch(e){
       err = e.name==='AbortError' ? '中断しました' : e.message;
