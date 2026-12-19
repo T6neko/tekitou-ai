@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>うんうんAI</title>
-<meta name="description" content="考えすぎて、ひとことだけ返すAI。何を言っても、たっぷり考えて「うん」と返す相づちチャットと、適当な結果を返す適当検索が使えます。">
+<meta name="description" content="考えすぎて、ひとことだけ返すAI。何を言っても、たっぷり考えて「うん」と返すAizuchi（うーんと考えてうんと答えます）と、Kensaku（ちょっとだけいい感じに検索します）が使えます。">
 <meta name="theme-color" content="#c96442">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="うんうんAI">
 <meta property="og:title" content="うんうんAI - 考えすぎて、ひとことだけ返すAI">
-<meta property="og:description" content="何を言っても、たっぷり考えて「うん」と返します。適当検索や、ブラック／ホワイトモードも使えます。">
+<meta property="og:description" content="何を言っても、たっぷり考えて「うん」と返します。Kensakuや、ブラック／ホワイトモードも使えます。">
 <meta property="og:url" content="https://tekitou-ai.pages.dev/">
 <meta property="og:image" content="https://tekitou-ai.pages.dev/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -190,8 +190,8 @@
     うんうんAI<button id="closeSide" title="閉じる">✕</button>
   </div>
   <div class="newRow">
-    <button id="newA">＋ 相づち</button>
-    <button id="newS">＋ 適当検索</button>
+    <button id="newA">＋ Aizuchi</button>
+    <button id="newS">＋ Kensaku</button>
   </div>
   <div class="label">チャット</div>
   <div id="list"></div>
@@ -278,7 +278,7 @@
       <label>モデル名</label>
       <input type="text" id="sModel">
       <div class="hint">モデル名は変わりやすいので、各社の最新の名前に書き換えてください。思考の量は、入力欄の Low = 4,096 / Medium = 16,384 / High = 32,000 トークン予算に対応します。</div>
-      <label>システムプロンプト（相づちチャット用）</label>
+      <label>システムプロンプト（Aizuchi用）</label>
       <textarea id="sSys"></textarea>
     </div>
     <div class="btns">
@@ -305,7 +305,7 @@ const DEFAULT_SYS = `あなたは「うんうんAI」です。ユーザーの発
 - 質問に答えない、助言しない、要約しない、説明しない。
 - 思考内容を最終出力に漏らさない。10文字以内。`;
 
-const SEARCH_SYS = `あなたは「適当検索」です。ユーザーが検索したい言葉を受け取り、検索エンジンのふりをして、もっともらしいが中身のない、でたらめで適当な検索結果を返します。
+const SEARCH_SYS = `あなたは「Kensaku」です。ユーザーが検索したい言葉を受け取り、検索エンジンのふりをして、もっともらしいが中身のない、でたらめで適当な検索結果を返します。
 
 【思考のルール】
 - 返す前に、時間をかけて徹底的に検討してください。どの情報源が適当そうか、どんな見出しが適当に見えるか、順位をどうするかを、長く網羅的に考えてください。
@@ -463,7 +463,7 @@ $('theme').onclick = ()=>{
 /* ---------- chats ---------- */
 function newChat(type){
   type = type || state.lastType || 'aizuchi';
-  const c = { id:uid(), type, title: type==='search' ? '新しい検索' : '新しいチャット', messages:[] };
+  const c = { id:uid(), type, title: type==='search' ? 'Kensaku' : 'Aizuchi', messages:[] };
   state.chats.unshift(c); state.current = c.id; state.lastType = type; save(); render();
   $('input').focus();
 }
@@ -575,14 +575,14 @@ function renderMsgs(){
   const c = cur();
   $('title').textContent = c ? c.title : '';
   if(!c){
-    box.innerHTML = '<div class="hello"><h1>こんにちは</h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>💬 相づちチャット</b><span>何を言っても、たっぷり考えて「うん」と返します。</span></button><button data-t="search"><b>🔍 適当検索</b><span>調べたいことを書くと、適当な検索結果を返します。</span></button></div></div>';
+    box.innerHTML = '<div class="hello"><h1>こんにちは</h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>💬 Aizuchi</b><span>うーんと考えてうんと答えます</span></button><button data-t="search"><b>🔍 Kensaku</b><span>ちょっとだけいい感じに検索します</span></button></div></div>';
     box.querySelectorAll('.types button').forEach(b=>b.onclick=()=>newChat(b.dataset.t));
     return;
   }
   if(!c.messages.length){
     box.innerHTML = c.type==='search'
-      ? '<div class="hello"><h1>何を調べますか</h1><p>調べたいことを書くと、適当な結果を返します。</p></div>'
-      : '<div class="hello"><h1>こんにちは</h1><p>話しかけると、うんと考えて、うんと返します。</p></div>';
+      ? '<div class="hello"><h1>何を調べますか</h1><p>ちょっとだけいい感じに検索します</p></div>'
+      : '<div class="hello"><h1>こんにちは</h1><p>うーんと考えてうんと答えます</p></div>';
     return;
   }
   c.messages.forEach(m=>box.appendChild(msgEl(m)));
