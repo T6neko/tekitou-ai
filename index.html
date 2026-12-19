@@ -99,6 +99,8 @@
   details.think[open] summary::after{transform:rotate(90deg)}
   details.think .tbody{padding:0 14px 12px;white-space:pre-wrap;line-height:1.75;max-height:220px;overflow-y:auto;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
   details.think .tbody{contain:content;overscroll-behavior:contain}
+  @keyframes blink{50%{opacity:0}}
+  .tbody.live::after,.bubble.typing::after{content:'▍';color:var(--accent);margin-left:1px;animation:blink 1s steps(1) infinite}
   @media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
   .spinner{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;flex-shrink:0}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -1344,14 +1346,28 @@ async function respond(c, text, files, opts){
     let full = mkThought(c.type, text || '添付ファイル', Math.max(4, Math.round(dur/1400)));
     if(files.length) full = fileThoughts(files).join('\n\n')+'\n\n'+full;
     const sig = ctrl.signal;
-    let lastE = 0, lastCut = 0, lastLabel = '';
+    let lastE = 0, tgt = 0, shown = 0, lastLabel = '', typing = true;
+    tb.classList.add('live'); live.classList.remove('typing');
+    // 1フレームごとに少しずつ表示（目標との差が大きいほど速く、小さいと1文字ずつ）
+    const typer = ()=>{
+      if(!typing) return;
+      const rem = tgt - shown;
+      if(rem>0){
+        const step = Math.min(rem, Math.max(1, Math.round(rem*0.1)));
+        const atEnd = tb.scrollHeight-tb.scrollTop-tb.clientHeight<40;
+        tn.appendData(full.slice(shown, shown+step)); shown += step;
+        if(atEnd) tb.scrollTop = 1e9;
+      }
+      requestAnimationFrame(typer);
+    };
+    requestAnimationFrame(typer);
     while(!sig.aborted && !skipped){
       const p = Math.min(1,(performance.now()-t0)/dur);
       if(p<1 && performance.now()-lastUser<160){ await new Promise(r=>setTimeout(r,60)); continue; }   // スクロール中は描画を一休み
       const e = 1-Math.pow(1-p,1.4);
       lastE = e;
       const cut = Math.floor(full.length*e);
-      if(cut>lastCut){ const atEnd = tb.scrollHeight-tb.scrollTop-tb.clientHeight<40; tn.appendData(full.slice(Math.max(lastCut,0), cut)); lastCut = cut; if(atEnd) tb.scrollTop = 1e9; }
+      if(cut>tgt) tgt = cut;
       const reading = files.length && p<0.55;
       const label = (reading ? 'ファイルを読み込んでいます… '+Math.floor(p/0.55*100)+'% · ' : '考えています… ')+Math.floor(target*e).toLocaleString()+' トークン · '+Math.floor((performance.now()-t0)/1000)+'秒';
       if(label!==lastLabel){ sum.textContent = label; lastLabel = label; }
@@ -1359,6 +1375,7 @@ async function respond(c, text, files, opts){
       if(p>=1) break;
       await new Promise(r=>setTimeout(r,120));
     }
+    typing = false; tb.classList.remove('live');
     if(!sig.aborted){
       const frac = skipped ? Math.max(0.02, lastE) : 1;
       thought = full.slice(0, Math.floor(full.length*frac));
@@ -1373,7 +1390,9 @@ async function respond(c, text, files, opts){
         reply = it[0]; plugName = it[1];
         if(state.ui.typing){
           det.querySelector('.spinner')?.remove();
-          for(let i=1;i<=reply.length && !sig.aborted;i++){ live.textContent = reply.slice(0,i); await new Promise(r=>setTimeout(r,90)); }
+          live.classList.add('typing');
+          for(let i=1;i<=reply.length && !sig.aborted;i++){ live.textContent = reply.slice(0,i); await new Promise(r=>setTimeout(r, 70+Math.random()*90)); }
+          live.classList.remove('typing');
         }
       }
       state.fakeTotal += tokens; addDaily(tokens);
