@@ -208,6 +208,9 @@
   #toast.show{opacity:1;transform:translateX(-50%)}
   .hbtn{border:0;background:none;color:var(--sub);padding:6px;border-radius:8px;display:inline-flex}
   .hbtn:hover{background:var(--hover)}
+  .hbtn.acct{font-size:13px;gap:6px;align-items:center;padding:6px 10px}
+  .lclose{position:absolute;top:14px;right:16px;border:0;background:none;font-size:20px;color:var(--sub);padding:6px 10px;border-radius:8px}
+  .lclose:hover{background:var(--hover)}
   #title{cursor:text}
   .sugs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px}
   .sugs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--sub)}
@@ -286,6 +289,7 @@
   <header>
     <button id="menu" title="メニュー">☰</button>
     <div id="title"></div>
+    <button class="hbtn acct" id="acct" title="アカウント"></button>
     <button class="hbtn" id="exportBtn" title="このチャットを書き出す" style="display:none"></button>
   </header>
   <div id="scroll"><div class="col" id="msgs"></div></div>
@@ -314,10 +318,10 @@
 <div id="pop"></div>
 <div id="toast"></div>
 
-<div id="login"><div class="lbox">
+<div id="login"><button class="lclose" id="lClose2" title="あとでする">✕</button><div class="lbox">
   <svg viewBox="0 0 32 32" width="34" height="34"><path d="M6 5h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H16l-7 6v-6H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="#c96442"/><circle cx="10" cy="14" r="2" fill="#fff"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="22" cy="14" r="2" fill="#fff"/></svg>
   <h1>うんうんAI</h1>
-  <p class="lsub">ログインして、うんうんしましょう</p>
+  <p class="lsub">ログインしなくても使えます。あとからでも大丈夫です</p>
   <div class="ltabs"><button data-m="in" class="on">ログイン</button><button data-m="up">新規登録</button></div>
   <input id="lUser" type="text" placeholder="ユーザー名" autocomplete="off" autocapitalize="off" spellcheck="false">
   <input id="lPass" type="password" placeholder="パスワード" autocomplete="off">
@@ -383,7 +387,7 @@
     <label>ショートカット</label>
     <div class="hint">Ctrl/⌘ + K 新しいAizuchi ・ Ctrl/⌘ + B サイドバー ・ Ctrl/⌘ + , 設定 ・ Esc 停止 ・ 入力欄が空のとき ↑ で直前の発言を編集</div>
     <label>アカウント</label>
-    <div class="row2"><button id="logout">ログアウト</button></div>
+    <div class="row2"><button id="logout">ログアウト</button><button id="loginLbl" onclick="$('dlg').close();showLogin()">ログインする</button></div>
     <label>モード</label>
     <select id="sMode">
       <option value="fake">ネタモード（APIなし・演出だけ）</option>
@@ -1348,20 +1352,28 @@ function setLoginMode(m){
 }
 function showLogin(){ $('lUser').value=''; $('lPass').value=''; setLoginMode('in'); $('login').classList.add('show'); setTimeout(()=>{ try{ $('lUser').focus(); }catch(e){} },50); }
 function hideLogin(){ $('login').classList.remove('show'); }
+function updateAcct(){
+  const on=!!state.ui.loggedIn;
+  $('acct').textContent = on ? '👤 '+OK_USER : '👤 ログイン';
+  $('acct').title = on ? 'ログイン中（クリックでログアウト）' : 'ログインする';
+  $('logout').style.display = on ? '' : 'none'; $('loginLbl').style.display = on ? 'none' : '';
+}
+$('lClose2').onclick=hideLogin;
+$('acct').onclick=()=>{ if(state.ui.loggedIn){ if(confirm('ログアウトしますか？')){ state.ui.loggedIn=false; save(); updateAcct(); toast('ログアウトしました'); } } else showLogin(); };
 document.querySelectorAll('.ltabs button').forEach(b=>b.onclick=()=>setLoginMode(b.dataset.m));
 $('lGo').onclick=()=>{
   const u=$('lUser').value.trim(), p=$('lPass').value;
   if(u===OK_USER && p===OK_PASS){
-    state.ui.loggedIn=true; save(); hideLogin(); toast(loginMode==='up' ? '登録しました。ようこそ' : 'ログインしました');
+    state.ui.loggedIn=true; save(); hideLogin(); updateAcct(); toast(loginMode==='up' ? '登録しました。ようこそ' : 'ログインしました');
   }else{
     $('lMsg').textContent = loginMode==='up' ? 'ユーザー名は「user」、パスワードは「1234」しか登録できません。' : 'ユーザー名かパスワードが違います。';
   }
 };
 ['lUser','lPass'].forEach(id=>$(id).addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing) $('lGo').click(); }));
-$('logout').onclick=()=>{ state.ui.loggedIn=false; save(); $('dlg').close(); showLogin(); };
+$('logout').onclick=()=>{ state.ui.loggedIn=false; save(); updateAcct(); toast('ログアウトしました'); };
 // ショートカット
 document.addEventListener('keydown', e=>{
-  if($('login').classList.contains('show')) return;
+  if($('login').classList.contains('show')){ if(e.key==='Escape') hideLogin(); return; }
   const mod=e.ctrlKey||e.metaKey, k=(e.key||'').toLowerCase();
   if(mod && k==='k'){ e.preventDefault(); if(!busy){ newChat('aizuchi'); if(isMobile()) closeSide(); } }
   else if(mod && k==='b'){ e.preventDefault(); $('menu').click(); }
@@ -1618,10 +1630,10 @@ $('wipe').onclick = ()=>{
   try{ localStorage.removeItem(KEY) }catch(e){}
   state = freshState(); normalize(); save();
   dlg.close(); document.body.classList.remove('collapsed');
-  applyTheme(); applyFont(); render(); updatePlugBtn(); if($('autoSend')) $('autoSend').checked = false; showLogin();
+  applyTheme(); applyFont(); render(); updatePlugBtn(); if($('autoSend')) $('autoSend').checked = false; updateAcct();
 };
 
-applyTheme(); applyFont(); updatePlugBtn(); if(!state.ui.loggedIn) showLogin();
+applyTheme(); applyFont(); updatePlugBtn(); updateAcct();
 if(!state.current && state.chats.length) state.current = state.chats[0].id;
 render();
 </script>
