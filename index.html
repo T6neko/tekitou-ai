@@ -140,6 +140,32 @@
   .danger button{padding:8px 16px;border-radius:8px;border:1px solid #e5484d;background:transparent;color:#e5484d}
   .danger button:hover{background:#e5484d;color:#fff}
 
+  #openPlug{width:100%;padding:8px;border:1px solid var(--line);background:var(--card);border-radius:8px;margin-bottom:8px}
+  #mic{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--field);font-size:16px;flex-shrink:0;padding:0}
+  #mic:hover{border-color:var(--accent)}
+  #mic.on{background:#e5484d;border-color:#e5484d;color:#fff;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(229,72,77,.25)}}
+  .auto{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:5px;cursor:pointer}
+  .plug{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .plug .pi{flex:1;min-width:0}
+  .plug .pn{font-weight:600;font-size:14px}
+  .plug .pd{font-size:12px;color:var(--sub);margin-top:2px}
+  .plug .ps{font-size:12px;color:var(--accent-d);margin-top:4px;word-break:break-all}
+  .plug .px{border:0;background:none;color:var(--sub);font-size:15px;padding:2px 4px}
+  .plug .px:hover{color:#e5484d}
+  .plug textarea{height:84px;margin-top:8px}
+  .sw{position:relative;width:42px;height:24px;flex-shrink:0;display:block;margin:0 !important}
+  .sw input{opacity:0;width:0;height:0;position:absolute}
+  .sw span{position:absolute;inset:0;background:var(--line);border-radius:12px;transition:.15s;cursor:pointer}
+  .sw span::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+  .sw input:checked+span{background:var(--accent)}
+  .sw input:checked+span::before{transform:translateX(18px)}
+  .pmsg{font-size:12px;margin-top:6px;min-height:16px}
+  .pmsg.ng{color:#e5484d}
+  .pmsg.ok{color:var(--accent-d)}
+  .dlg .row2{display:flex;gap:8px}
+  .dlg .row2 input{flex:1}
+  .dlg .row2 button,.dlg .addbtn{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
   @media (max-width:760px){
     #side{position:fixed;inset:0 auto 0 0;z-index:10;transform:translateX(-100%);box-shadow:2px 0 12px rgba(0,0,0,.2)}
     #side.open{transform:none}
@@ -163,6 +189,7 @@
   <div id="list"></div>
   <div class="foot">
     <div class="tot"><span>累計消費</span><b id="totTok">0</b></div>
+    <button id="openPlug">🧩 プラグイン</button>
     <button id="openSettings">⚙ 設定</button>
   </div>
 </aside>
@@ -179,6 +206,7 @@
     <div id="composer">
       <div class="crow">
         <textarea id="input" rows="1" placeholder="なんでも話しかけてください"></textarea>
+        <button id="mic" title="音声入力" style="display:none">🎤</button>
         <button id="send" title="送信">↑</button>
       </div>
       <div class="tools">
@@ -186,11 +214,31 @@
         <div class="seg" id="eff">
           <button data-e="low">Low</button><button data-e="medium">Medium</button><button data-e="high">High</button>
         </div>
+        <label class="auto" id="autoWrap" style="display:none"><input type="checkbox" id="autoSend"> 音声は話し終わったら自動で送信</label>
       </div>
     </div>
     <div class="note" id="note"></div>
   </div>
 </section>
+
+<dialog id="pdlg">
+  <div class="dlg">
+    <h2>プラグイン</h2>
+    <div class="hint">スイッチをオンにすると接続され、相づちの種類が増えます。複数つなぐと、全部の中からランダムに返します。すべて切ると、ふつうの相づちに戻ります。</div>
+    <div id="plist"></div>
+
+    <label>プラグインを作る</label>
+    <input type="text" id="pName" placeholder="プラグイン名（例: 先生）" maxlength="20">
+    <textarea id="pReplies" placeholder="返事を1行に1つ書きます&#10;例:&#10;よくできました&#10;がんばったね" style="margin-top:8px;height:90px"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="addbtn" id="pAdd">追加して接続</button></div>
+
+    <label>URLまたはJSONから読み込む</label>
+    <div class="row2"><input type="text" id="pUrl" placeholder="https://…/plugin.json  または  {&quot;name&quot;:&quot;…&quot;,&quot;replies&quot;:[&quot;…&quot;]}"><button id="pImport">読み込む</button></div>
+    <div class="hint">形式は {"name":"名前","desc":"説明","replies":["返事1","返事2"]} です。URLの場合は、そのサイトがブラウザからの読み込みを許可している必要があります。</div>
+    <div class="pmsg" id="pMsg"></div>
+    <div class="btns"><button class="pri" id="pClose">閉じる</button></div>
+  </div>
+</dialog>
 
 <dialog id="dlg">
   <div class="dlg">
@@ -255,6 +303,18 @@ const SEARCH_SYS = `あなたは「適当検索」です。ユーザーが検索
 
 const REPLIES = ['うん','そうなのか～','ふーん','なるほどね','へぇ～','そっかぁ','うんうん','そうなんだ～','ほぇ～','ふむふむ','あー、うん'];
 
+const BUILTIN = [
+  {id:'std', name:'ふつうの相づち', desc:'いつもの「うん」系です。', replies:REPLIES},
+  {id:'kansai', name:'関西弁', desc:'ゆるい関西の相づち。', replies:['ほーん','せやなぁ','なるほどなぁ','ええやん','ほんまかいな','そうなんや～','あーね','ふーん、せやな']},
+  {id:'keigo', name:'敬語', desc:'丁寧だが、何も言っていません。', replies:['左様でございますか','承知いたしました','なるほど、勉強になります','恐れ入ります','おっしゃる通りでございます','かしこまりました']},
+  {id:'gal', name:'ギャル', desc:'テンション高めの相づち。', replies:['それな～','まじ？','うける','えぐ','わかる～','ちょ、まって','やば','たしかに～']},
+  {id:'baby', name:'赤ちゃん', desc:'言葉になる前の返事。', replies:['ばぶ','あうー','だー','ぶー','まんま','きゃっきゃ']},
+  {id:'samurai', name:'武士', desc:'時代がかった相づち。', replies:['あいわかった','左様か','うむ','であるか','なるほどでござる','相分かった','ほう']},
+  {id:'cat', name:'猫', desc:'鳴き声だけで返します。', replies:['にゃん','にゃ～','ふみゃ','にゃーん','ごろごろ','…にゃ']},
+  {id:'emoji', name:'絵文字', desc:'言葉を使いません。', replies:['👍','🙂','🤔','😌','✨','👀','🫡']},
+  {id:'silent', name:'沈黙', desc:'ほぼ何も言いません。', replies:['…','……','………','（間）','（うなずく）']},
+  {id:'robot', name:'ロボット', desc:'機械的な応答。', replies:['了解しました','ピポパ','処理しました','受信しました','ガガ…ピー','データを保存しました']}
+];
 const FAKE_MODELS = [
   {name:'ウン・ミニ',     mult:1,  base:5,  rate:1500},
   {name:'ウン',           mult:3,  base:8,  rate:3000},
@@ -340,7 +400,7 @@ const PROVIDERS = {
 const DEFAULTS = { mode:'fake', provider:'anthropic', keys:{}, models:{}, baseUrl:'', sys:DEFAULT_SYS };
 const KEY = 'aizuchi.v1';
 const $ = id => document.getElementById(id);
-const freshState = () => ({ chats:[], current:null, settings:{...DEFAULTS, keys:{}, models:{}}, total:0, fakeTotal:0, ui:{model:1, effort:'medium', theme:null}, lastType:'aizuchi' });
+const freshState = () => ({ chats:[], current:null, settings:{...DEFAULTS, keys:{}, models:{}}, total:0, fakeTotal:0, ui:{model:1, effort:'medium', theme:null, autoSend:false}, lastType:'aizuchi', plugins:{enabled:{std:true}, my:'', user:[]} });
 
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)) } catch(e){}
@@ -354,6 +414,10 @@ function normalize(){
   delete s.budget;
   state.fakeTotal = state.fakeTotal||0; state.total = state.total||0;
   state.ui = {...f.ui, ...state.ui};
+  state.plugins = {...f.plugins, ...state.plugins};
+  state.plugins.enabled = state.plugins.enabled || {std:true};
+  state.plugins.user = Array.isArray(state.plugins.user) ? state.plugins.user : [];
+  state.plugins.my = state.plugins.my || '';
   state.lastType = state.lastType || 'aizuchi';
   state.chats.forEach(c=>{ if(!c.type) c.type='aizuchi'; });
 }
@@ -438,7 +502,7 @@ function msgEl(m){
   else { const b = document.createElement('div'); b.className='bubble'; b.textContent = m.content; w.appendChild(b); }
   if(m.role==='assistant' && m.tokens){
     const meta = document.createElement('div'); meta.className='meta';
-    meta.innerHTML = '<span class="fire">🔥 '+m.tokens.toLocaleString()+' トークン消費</span>'+(m.model ? ' · '+esc(m.model)+' '+(EFFORT_LABEL[m.effort]||'') : '');
+    meta.innerHTML = '<span class="fire">🔥 '+m.tokens.toLocaleString()+' トークン消費</span>'+(m.model ? ' · '+esc(m.model)+' '+(EFFORT_LABEL[m.effort]||'') : '')+(m.plugin && m.plugin!=='ふつうの相づち' ? ' · '+esc(m.plugin) : '');
     w.appendChild(meta);
   }
   return w;
@@ -602,6 +666,7 @@ async function callProvider(hist, s, sys, budget, sig, u, cb){
 /* ---------- send ---------- */
 async function send(){
   if(busy){ ctrl && ctrl.abort(); return; }
+  if(listening && rec){ micSuppress = true; try{ rec.abort() }catch(e){} }
   const text = $('input').value.trim();
   if(!text) return;
   const s = state.settings, api = s.mode==='api';
@@ -626,7 +691,7 @@ async function send(){
   ctrl = new AbortController();
   const ef = state.ui.effort;
   const t0 = performance.now();
-  let thought = '', reply = '', results = null, tokens = 0, secs = 0, err = null, modelName = '';
+  let thought = '', reply = '', results = null, tokens = 0, secs = 0, err = null, modelName = '', plugName = '';
 
   if(!api){
     const fm = FAKE_MODELS[state.ui.model] || FAKE_MODELS[1];
@@ -648,7 +713,12 @@ async function send(){
     if(!sig.aborted){
       thought = full; tokens = target; secs = Math.max(1,Math.round(dur/1000));
       if(c.type==='search'){ results = mkResults(text); reply = results.summary; }
-      else { const prev = c.messages.filter(m=>m.role==='assistant').slice(-1)[0]?.content; do{ reply = pick(REPLIES) }while(reply===prev); }
+      else {
+        const prev = c.messages.filter(m=>m.role==='assistant').slice(-1)[0]?.content;
+        const pool = replyPool(); let it, tries = 0;
+        do{ it = pick(pool) }while(it[0]===prev && pool.length>1 && ++tries<12);
+        reply = it[0]; plugName = it[1];
+      }
       state.fakeTotal += tokens;
     } else err = '中断しました';
   } else {
@@ -656,7 +726,7 @@ async function send(){
     const u = {inTok:0, outTok:0};
     const timer = setInterval(()=>{ sum.textContent = '考えています… '+Math.floor((performance.now()-t0)/1000)+'秒'; }, 500);
     try{
-      await callProvider(hist, s, c.type==='search' ? SEARCH_SYS : s.sys, EFFORT[ef].budget, ctrl.signal, u, {
+      await callProvider(hist, s, c.type==='search' ? SEARCH_SYS : aizuchiSys(s), EFFORT[ef].budget, ctrl.signal, u, {
         think:t=>{ thought+=t; tb.textContent=thought; tb.scrollTop=1e9; },
         text:t=>{ reply+=t; live.textContent=reply; $('scroll').scrollTop=1e9; }
       });
@@ -670,7 +740,7 @@ async function send(){
   }
 
   if(reply || (api && tokens)){
-    c.messages.push({role:'assistant', content: reply || '…', results, thought, secs: thought ? secs : null, tokens, fake:!api, model:modelName, effort:ef});
+    c.messages.push({role:'assistant', content: reply || '…', results, thought, secs: thought ? secs : null, tokens, fake:!api, model:modelName, effort:ef, plugin:plugName||undefined});
   }
   save(); setBusy(false); ctrl=null; render();
   if(err){
@@ -678,6 +748,145 @@ async function send(){
     e.firstChild.textContent = err; $('msgs').appendChild(e);
   }
 }
+/* ---------- plugins ---------- */
+function myReplies(){ return state.plugins.my.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,200); }
+function allPlugins(){
+  return [...BUILTIN,
+    {id:'my', name:'カスタム返事', desc:'自分で決めた返事です。1行に1つ書きます。', replies:myReplies(), mine:true},
+    ...state.plugins.user.map(p=>({...p, user:true}))];
+}
+function replyPool(){
+  const en = state.plugins.enabled, pool = [];
+  allPlugins().forEach(p=>{ if(en[p.id]) p.replies.forEach(r=>pool.push([r,p.name])); });
+  if(!pool.length) REPLIES.forEach(r=>pool.push([r,'ふつうの相づち']));
+  return pool;
+}
+function aizuchiSys(s){
+  const pool = replyPool();
+  const std = pool.every(x=>REPLIES.includes(x[0]));
+  if(std) return s.sys;
+  const list = shuffle(pool.map(x=>x[0])).slice(0,40);
+  return s.sys + '\n\n【今回使える返事】最終的な出力は、次の中から1つだけ選んでください（上の例よりこちらを優先）。\n' + list.map(x=>'「'+x+'」').join('、');
+}
+function plugCount(){ const en = state.plugins.enabled; return allPlugins().filter(p=>en[p.id] && p.replies.length).length; }
+function updatePlugBtn(){ $('openPlug').textContent = '🧩 プラグイン ('+plugCount()+')'; }
+
+const pdlg = $('pdlg');
+function plugMsg(t, ok){ const m=$('pMsg'); m.textContent=t||''; m.className='pmsg '+(t?(ok?'ok':'ng'):''); }
+function renderPlug(){
+  const box = $('plist'); box.innerHTML='';
+  allPlugins().forEach(p=>{
+    const d = document.createElement('div'); d.className='plug';
+    const i = document.createElement('div'); i.className='pi';
+    const n = document.createElement('div'); n.className='pn'; n.textContent=p.name;
+    const ds = document.createElement('div'); ds.className='pd'; ds.textContent=p.desc||'';
+    i.append(n, ds);
+    if(p.mine){
+      const ta = document.createElement('textarea'); ta.placeholder='例:\nそっか\nなるほどですね'; ta.value = state.plugins.my;
+      ta.oninput = ()=>{ state.plugins.my = ta.value.slice(0,8000); save(); updatePlugBtn(); };
+      i.appendChild(ta);
+    } else {
+      const sm = document.createElement('div'); sm.className='ps'; sm.textContent = '例: '+p.replies.slice(0,4).join(' / ');
+      i.appendChild(sm);
+    }
+    d.appendChild(i);
+    if(p.user){
+      const x = document.createElement('button'); x.className='px'; x.title='削除'; x.textContent='✕';
+      x.onclick = ()=>{ if(!confirm('「'+p.name+'」を削除しますか？')) return; state.plugins.user = state.plugins.user.filter(u=>u.id!==p.id); delete state.plugins.enabled[p.id]; save(); renderPlug(); updatePlugBtn(); };
+      d.appendChild(x);
+    }
+    const sw = document.createElement('label'); sw.className='sw'; sw.innerHTML='<input type="checkbox"><span></span>';
+    const cb = sw.querySelector('input'); cb.checked = !!state.plugins.enabled[p.id];
+    cb.onchange = ()=>{ state.plugins.enabled[p.id] = cb.checked; save(); updatePlugBtn(); };
+    d.appendChild(sw);
+    box.appendChild(d);
+  });
+}
+function normPlugin(o){
+  if(Array.isArray(o)) o = {name:'読み込んだプラグイン', replies:o};
+  if(!o || typeof o!=='object') throw new Error('形式が正しくありません。');
+  const name = String(o.name||'').trim().slice(0,20);
+  if(!name) throw new Error('名前（name）がありません。');
+  if(!Array.isArray(o.replies)) throw new Error('replies（返事の配列）がありません。');
+  const replies = o.replies.filter(r=>typeof r==='string').map(r=>r.trim().slice(0,40)).filter(Boolean).slice(0,200);
+  if(!replies.length) throw new Error('返事が1つもありません。');
+  return {name, desc:String(o.desc||'').slice(0,60), replies};
+}
+function addUserPlugin(o){
+  const p = {id:'u'+uid(), ...o};
+  state.plugins.user.push(p); state.plugins.enabled[p.id] = true;
+  save(); renderPlug(); updatePlugBtn();
+  const box = $('plist'); box.scrollTop = box.scrollHeight;
+}
+$('openPlug').onclick = ()=>{ plugMsg(''); renderPlug(); pdlg.showModal(); };
+$('pClose').onclick = ()=>pdlg.close();
+$('pAdd').onclick = ()=>{
+  try{
+    const o = normPlugin({name:$('pName').value, replies:$('pReplies').value.split('\n')});
+    addUserPlugin(o); $('pName').value=''; $('pReplies').value='';
+    plugMsg('「'+o.name+'」を追加して接続しました。', true);
+  }catch(e){ plugMsg(e.message, false); }
+};
+$('pImport').onclick = async ()=>{
+  const v = $('pUrl').value.trim(); if(!v) return;
+  try{
+    let o;
+    if(/^https?:\/\//i.test(v)){
+      const r = await fetch(v); if(!r.ok) throw new Error('取得できませんでした（'+r.status+'）。');
+      o = await r.json();
+    } else o = JSON.parse(v);
+    const list = Array.isArray(o) && o.length && typeof o[0]==='object' ? o : [o];
+    const made = list.slice(0,10).map(normPlugin);
+    made.forEach(addUserPlugin);
+    $('pUrl').value=''; plugMsg(made.map(m=>'「'+m.name+'」').join('')+'を読み込んで接続しました。', true);
+  }catch(e){ plugMsg('読み込めませんでした: '+(e.message||e), false); }
+};
+
+/* ---------- voice input ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, micSuppress = false, flashT = null;
+function flash(t){ $('note').textContent = t; clearTimeout(flashT); flashT = setTimeout(renderTools, 4500); }
+function setMic(){
+  const b = $('mic'); b.classList.toggle('on', listening);
+  b.title = listening ? '聞き取り中（クリックで停止）' : '音声入力';
+}
+function toggleMic(){
+  if(!SR) return;
+  if(listening){ try{ rec.stop() }catch(e){} return; }
+  if(busy) return;
+  rec = new SR();
+  rec.lang = 'ja-JP'; rec.interimResults = true; rec.continuous = false;
+  const base = $('input').value;
+  let gotText = false, failed = false;
+  rec.onresult = e=>{
+    let fin = '', interim = '';
+    for(let i=0;i<e.results.length;i++){ const r = e.results[i]; if(r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; }
+    $('input').value = base + fin + interim; gotText = !!(fin+interim); autosize();
+  };
+  rec.onerror = e=>{
+    failed = true;
+    const m = { 'not-allowed':'マイクの使用が許可されていません。アドレスバー横のアイコンから許可してください。',
+      'service-not-allowed':'マイクの使用が許可されていません。アドレスバー横のアイコンから許可してください。',
+      'no-speech':'音声が聞き取れませんでした。', 'audio-capture':'マイクが見つかりません。',
+      'network':'音声認識のサービスに接続できませんでした。' }[e.error];
+    if(e.error!=='aborted') flash(m || '音声入力でエラーが起きました（'+e.error+'）。');
+  };
+  rec.onstart = ()=>{ listening = true; setMic(); flash('聞き取り中です。話しかけてください。'); };
+  rec.onend = ()=>{
+    listening = false; setMic();
+    const sup = micSuppress; micSuppress = false;
+    if(!sup && !failed && gotText && state.ui.autoSend && $('input').value.trim()) send();
+    else if(!failed) renderTools();
+  };
+  try{ rec.start() }catch(e){ flash('音声入力を開始できませんでした。'); }
+}
+if(SR){
+  $('mic').style.display = ''; $('autoWrap').style.display = '';
+  $('mic').onclick = toggleMic;
+  $('autoSend').checked = !!state.ui.autoSend;
+  $('autoSend').onchange = e=>{ state.ui.autoSend = e.target.checked; save(); };
+}
+
 function setBusy(b){
   busy = b;
   const btn = $('send');
@@ -742,10 +951,10 @@ $('wipe').onclick = ()=>{
   try{ localStorage.removeItem(KEY) }catch(e){}
   state = freshState(); normalize(); save();
   dlg.close(); document.body.classList.remove('collapsed');
-  applyTheme(); render();
+  applyTheme(); render(); updatePlugBtn(); if($('autoSend')) $('autoSend').checked = false;
 };
 
-applyTheme();
+applyTheme(); updatePlugBtn();
 if(!state.current && state.chats.length) state.current = state.chats[0].id;
 render();
 </script>
