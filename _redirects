@@ -1,0 +1,9 @@
+# /Aizuchi などのパスで開いても index.html を返す（Cloudflare Pages）
+/new        /index.html  200
+/New        /index.html  200
+/aizuchi    /index.html  200
+/Aizuchi    /index.html  200
+/kensaku    /index.html  200
+/Kensaku    /index.html  200
+/code       /index.html  200
+/Code       /index.html  200

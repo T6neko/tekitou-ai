@@ -2449,6 +2449,24 @@ buildSegs();
 applyTheme(); applyFont(); updatePlugBtn(); updateAcct();
 if(!state.current && state.chats.length) state.current = state.chats[0].id;
 render();
+/* ---------- URLから新しいチャットを開く: #new #Aizuchi #Kensaku #Code（/new /Aizuchi /Kensaku /Code でも可） ---------- */
+const ROUTES = {new:'', aizuchi:'aizuchi', kensaku:'search', search:'search', code:'code', 'tekitou-code':'code'};
+function routeKey(){
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase();
+  if(h in ROUTES) return h;
+  const seg = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
+  return seg in ROUTES ? seg : null;
+}
+function applyRoute(){
+  const k = routeKey(); if(k===null) return;
+  try{ history.replaceState(null, '', location.pathname.replace(/\/[^\/]*$/, m=>(m.slice(1).toLowerCase() in ROUTES) ? '/' : m) + location.search); }catch(e){}  // 再読み込みで増えないようにURLを戻す
+  if(busy) return;
+  const t = ROUTES[k] || state.lastType || 'aizuchi', c = cur();
+  if(c && c.type===t && !c.messages.length){ $('input').focus(); return; }  // 空のチャットがあれば、それを使う
+  newChat(t); if(isMobile()) closeSide();
+}
+window.addEventListener('hashchange', applyRoute);
+applyRoute();
 if(state.draft!==undefined){ const dr=state.draft; delete state.draft; save(); if(dr){ $('input').value=dr; autosize(); toast('返事の途中で再読み込みされたので、送る前の状態に戻しました'); } }
 </script>
 </body>
