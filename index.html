@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>うんうんAI</title>
 <meta name="description" content="うーんと考えて、うんと答える。何を話しかけても、全力で悩んだすえに「うん」と返すAIです。調べものはKensakuにおまかせ。ブラウザだけで動きます。">
 <meta name="theme-color" content="#c96442">
@@ -37,6 +37,7 @@
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
+  @supports (height:100dvh){body{height:100dvh}}
   body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;display:flex;overflow:hidden}
   button,select{font:inherit;color:inherit;cursor:pointer}
   select,input,textarea{color:var(--ink)}
@@ -268,10 +269,84 @@
   .memrow button{border:0;background:none;color:var(--sub)}
   .memrow button:hover{color:#e5484d}
   @media (max-width:760px){
-    #side{position:fixed;inset:0 auto 0 0;z-index:10;transform:translateX(-100%);box-shadow:2px 0 12px rgba(0,0,0,.2)}
-    #side.open{transform:none}
+    #side{position:fixed;inset:0 auto 0 0;z-index:10;transform:translateX(-100%);width:min(86vw,320px)}
+    #side.open{transform:none;box-shadow:2px 0 16px rgba(0,0,0,.25)}
     body.collapsed #side{margin-left:0}
     #backdrop.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:9}
+  }
+
+  /* segmented (button-style choice) */
+  .segsel{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field)}
+  .segsel button{flex:1;border:0;background:transparent;padding:9px 8px;font-size:14px;color:var(--sub);border-left:1px solid var(--line)}
+  .segsel button:first-child{border-left:0}
+  .segsel button.on{background:var(--accent);color:#fff}
+  .hide-m{display:inline}
+  .dangle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font-size:13px;color:var(--sub)}
+  .dangle button{border:1px solid var(--accent);background:transparent;color:var(--accent-d);border-radius:999px;padding:6px 14px;font-size:13px}
+  .dangle button:hover{background:var(--accent);color:#fff}
+
+  /* touch / phone */
+  @media (pointer:coarse){
+    .acts button{padding:9px 11px}
+    .item{padding:11px 10px}
+    .item .more{padding:8px 10px}
+    #pop button{padding:12px 12px}
+    .fgrid button,.newRow button{padding:12px 6px}
+    .hbtn,#menu{min-width:44px;min-height:44px;justify-content:center}
+    .xbtn{width:40px;height:40px}
+    .sugs button{padding:11px 16px;font-size:14px}
+    .skip{padding:6px 12px}
+  }
+  @media (max-width:760px){
+    .hide-m{display:none}
+    header{height:56px;padding:0 6px 0 8px;gap:4px}
+    #scroll{padding:6px 14px 18px}
+    .hello{margin-top:7vh}
+    .hello h1{font-size:28px;line-height:1.35;text-wrap:balance;line-break:strict}
+    .types{flex-direction:column;align-items:stretch;gap:10px}
+    .types button{width:100%;padding:16px}
+    .msg{margin:14px 0}
+    .msg.user .bubble{max-width:90%}
+    .bubble{line-height:1.75}
+    .meta{line-height:1.6}
+    details.think summary{padding:12px 14px;font-size:14px}
+    .skip{font-size:13px}
+    /* composer: 1段目=入力 / 2段目=添付・マイク・モデル・送信 / 3段目=Low・Medium・High */
+    #composerWrap{padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+    #composer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 12px;border-radius:20px}
+    #composer .crow,#composer .tools{display:contents}
+    #chips{order:0;width:100%;margin:0}
+    #input{order:1;flex:1 1 100%;font-size:16px;padding:4px 2px;min-height:28px}
+    #clip{order:2}#mic{order:3}
+    #mSel{order:4;flex:1 1 0;min-width:0;height:44px;font-size:16px;padding:0 10px;border-radius:12px;max-width:none}
+    #send{order:5;margin-left:0}
+    #eff{order:6;width:100%}
+    #clip,#mic,#send{width:44px;height:44px;border-radius:50%}
+    #send{border-radius:50%}
+    #eff button{flex:1;padding:11px 4px;font-size:14px}
+    #eff{border-radius:12px}
+    .note{font-size:11px;margin-top:6px}
+    #toBottom{bottom:210px;right:14px;width:42px;height:42px}
+    #toast{bottom:calc(220px + env(safe-area-inset-bottom))}
+    /* dialogs become bottom sheets */
+    dialog{width:100vw;max-width:100vw;max-height:94dvh;margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0}
+    .dlg{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+    .dlg input[type=text],.dlg input[type=password],.dlg select,.dlg textarea,.lbox input,#q{font-size:16px}
+    .dlg select,.dlg input[type=text],.dlg input[type=password]{min-height:44px}
+    .dlg label.chk{padding:6px 0;min-height:44px}
+    .dlg label.chk input{width:22px;height:22px}
+    .dlg .row2 button,.dlg .addbtn,.trio button{min-height:44px}
+    .dlg .row2{flex-wrap:wrap}
+    .dlg .row2 button{flex:1 1 140px}
+    .btns button,.danger button{min-height:44px}
+    .sw{width:50px;height:30px}.sw span{border-radius:15px}.sw span::before{width:24px;height:24px;left:3px;top:3px}.sw input:checked+span::before{transform:translateX(20px)}
+    .plug{padding:14px 0}
+    .badges{grid-template-columns:1fr}
+    #q{min-height:44px}
+    .lbox{padding:22px 18px}
+    .lbox input{min-height:48px}
+    .lgo{min-height:48px;font-size:16px}
+    .lclose{top:calc(8px + env(safe-area-inset-top));right:8px;width:44px;height:44px}
   }
 </style>
 </head>
@@ -571,13 +646,21 @@ function normalize(){
   state.lastType = state.lastType || 'aizuchi';
   state.memory = Array.isArray(state.memory) ? state.memory : [];
   state.daily = state.daily || {}; state.stats = state.stats || {}; state.ach = state.ach || {}; state.foldersClosed = state.foldersClosed || {};
-  state.chats.forEach(c=>{ if(!c.type) c.type='aizuchi'; (c.messages||[]).forEach(m=>{ if(!m.id) m.id=uid(); }); });
+  state.chats.forEach(c=>{ if(!c.type) c.type='aizuchi'; if(!Array.isArray(c.messages)) c.messages=[]; c.messages.forEach(m=>{ if(!m.id) m.id=uid(); }); });
+  // 返事の途中で再読み込みされたとき: 返事のない発言を取り除き、入力欄に戻す（空になったチャットは消す）
+  state.chats = state.chats.filter(c=>{
+    if(!c.pend) return true;
+    const i = c.messages.findIndex(m=>m.id===c.pend); delete c.pend;
+    if(i>=0){ const lost=c.messages[i]; state.draft = lost.content==='（ファイルを添付）' ? '' : String(lost.content||''); c.messages.length=i; }
+    return c.messages.length>0;
+  });
+  if(state.current && !state.chats.some(c=>c.id===state.current)) state.current = state.chats[0] ? state.chats[0].id : null;
 }
 normalize();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)) }catch(e){} };
 
 let busy = false, ctrl = null;
-const uid = () => Math.random().toString(36).slice(2,10);
+function uid(){ return Math.random().toString(36).slice(2,10); }
 const cur = () => state.chats.find(c=>c.id===state.current);
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -889,6 +972,12 @@ function renderMsgs(){
   }
   const n = c.messages.length;
   c.messages.forEach((m,i)=>box.appendChild(msgEl(m, i, i===n-1)));
+  if(!c.pend && !busy && c.messages[n-1].role==='user'){
+    const d=document.createElement('div'); d.id='dangle'; d.className='dangle';
+    d.innerHTML='<span>返事がまだありません。</span><button type="button">返事をもらう</button>';
+    d.querySelector('button').onclick=()=>regen();
+    box.appendChild(d);
+  }
   $('scroll').scrollTop = 1e9; stick = true;
 }
 function renderTools(){
@@ -1180,7 +1269,7 @@ function startEdit(w, idx){
     c.messages.length=idx;
     const nm={id:uid(), role:'user', content:t||'（ファイルを添付）', files:m.files};
     if(fileCache.has(m.id)) fileCache.set(nm.id, fileCache.get(m.id));
-    c.messages.push(nm);
+    c.messages.push(nm); c.pend = nm.id;
     if(idx===0) c.title=(t || (m.files && m.files[0] ? m.files[0].name : '')).slice(0,24) || c.title;
     track('edits'); save(); render();
     await respond(c, t, (m.files||[]).slice());
@@ -1208,7 +1297,7 @@ async function send(){
   const c = cur();
   const um = {id:uid(), role:'user', content:text || '（ファイルを添付）', files: files.length ? files.map(f=>({name:f.name,size:f.size,type:f.type})) : undefined};
   if(files.length) fileCache.set(um.id, files.map(f=>f.file));
-  c.messages.push(um);
+  c.messages.push(um); c.pend = um.id;
   if(c.messages.length===1) c.title = (text || files[0].name).slice(0,24);
   let memSaved = false;
   if(c.type!=='search' && /覚えて|おぼえて|覚えとい|メモして/.test(text)){ state.memory.push({t:text.slice(0,80), at:Date.now()}); state.memory = state.memory.slice(-50); memSaved = true; track('mem'); }
@@ -1226,7 +1315,7 @@ async function respond(c, text, files, opts){
   const P = PROVIDERS[s.provider] || PROVIDERS.anthropic;
   // ファイルの中身・名前・サイズはAPIに送らない。添付があったことだけを伝える
   const hist = c.messages.map(m=>({role:m.role, content:m.content + (m.files && m.files.length ? '\n\n（ファイルが添付されましたが、その内容は共有されていません）' : '')}));
-  const box = $('msgs');
+  const box = $('msgs'); const dg = $('dangle'); if(dg) dg.remove();
   const w = document.createElement('div'); w.className='msg ai';
   const det = thinkEl('', null, true); det.classList.add('thinking');
   det.querySelector('summary').insertAdjacentHTML('afterbegin','<span class="spinner"></span>');
@@ -1310,7 +1399,7 @@ async function respond(c, text, files, opts){
   if(reply || (api && tokens)){
     c.messages.push({id:uid(), role:'assistant', content: reply || '…', results, thought, secs: thought ? secs : null, tokens, fake:!api, model:modelName, effort:ef, plugin:plugName||undefined, mem:opts.mem||undefined});
   }
-  checkAch(); save(); setBusy(false); ctrl=null;
+  delete c.pend; checkAch(); save(); setBusy(false); ctrl=null;
   const keepTop = $('scroll').scrollTop, wasStick = stick;
   render();
   if(!wasStick){ $('scroll').scrollTop = keepTop; stick = false; }
@@ -1386,7 +1475,7 @@ function showLogin(){ $('lUser').value=''; $('lPass').value=''; setLoginMode('in
 function hideLogin(){ $('login').classList.remove('show'); }
 function updateAcct(){
   const on=!!state.ui.loggedIn;
-  $('acct').textContent = on ? '👤 '+OK_USER : '👤 ログイン';
+  $('acct').innerHTML = '<span>👤</span><span class="hide-m">&nbsp;'+(on ? OK_USER : 'ログイン')+'</span>';
   $('acct').title = on ? 'ログイン中（クリックでログアウト）' : 'ログインする';
   $('logout').style.display = on ? '' : 'none'; $('loginLbl').style.display = on ? 'none' : '';
 }
@@ -1641,7 +1730,7 @@ function openSettings(){
   $('sTheme').value = state.ui.theme || 'system';
   $('sFont').value = state.ui.font||'m'; $('sTyping').checked = state.ui.typing!==false; $('sUser').value = state.ui.userName||''; $('sAi').value = state.ui.aiName||''; renderMem();
   if($('autoSend')) $('autoSend').checked = !!state.ui.autoSend;
-  $('sMode').value = s.mode; toggleApi();
+  $('sMode').value = s.mode; toggleApi(); syncSegs();
   $('sProv').value = s.provider; shownProv = null; showProv();
   $('sBase').value = s.baseUrl||''; $('sSys').value = s.sys;
   dlg.showModal();
@@ -1676,9 +1765,29 @@ document.querySelectorAll('dialog').forEach(dl=>{
   lg.addEventListener('mousedown', e=>{ down = e.target===lg; });
   lg.addEventListener('click', e=>{ if(e.target===lg && down) hideLogin(); down=false; });
 })();
+
+/* ---------- segmented (button-style) choices instead of dropdowns ---------- */
+const SEGS = ['sTheme','sFont','sMode'];
+const SEG_LABEL = {system:'システム', light:'ホワイト', dark:'ブラック', s:'小', m:'標準', l:'大', fake:'ネタ', api:'API'};
+function buildSegs(){
+  SEGS.forEach(id=>{
+    const sel=$(id); if(sel.dataset.seg) return; sel.dataset.seg='1'; sel.style.display='none';
+    const box=document.createElement('div'); box.className='segsel'; box.id=id+'Seg';
+    [...sel.options].forEach(o=>{
+      const b=document.createElement('button'); b.type='button'; b.dataset.v=o.value; b.textContent=SEG_LABEL[o.value]||o.textContent;
+      b.onclick=()=>{ sel.value=o.value; sel.dispatchEvent(new Event('change')); syncSegs(); };
+      box.appendChild(b);
+    });
+    sel.after(box);
+  });
+  syncSegs();
+}
+function syncSegs(){ SEGS.forEach(id=>{ const box=$(id+'Seg'); if(box) box.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===$(id).value)); }); }
+buildSegs();
 applyTheme(); applyFont(); updatePlugBtn(); updateAcct();
 if(!state.current && state.chats.length) state.current = state.chats[0].id;
 render();
+if(state.draft!==undefined){ const dr=state.draft; delete state.draft; save(); if(dr){ $('input').value=dr; autosize(); toast('返事の途中で再読み込みされたので、送る前の状態に戻しました'); } }
 </script>
 </body>
 </html>
