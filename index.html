@@ -283,6 +283,14 @@
   .segsel button:first-child{border-left:0}
   .segsel button.on{background:var(--accent);color:#fff}
   .hide-m{display:inline}
+  #mchip{display:none}
+  #emenu{position:fixed;left:10px;right:10px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:6px;max-width:420px;margin-left:auto}
+  #emenu[hidden]{display:none}
+  #emenu .eh{font-size:12px;color:var(--sub);padding:8px 10px 4px}
+  #emenu button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:8px 10px;font-size:15px;border-radius:8px}
+  #emenu button:active,#emenu button:hover{background:var(--field)}
+  #emenu button.on::after{content:'✓';color:var(--accent)}
+  #emenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
   .dangle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font-size:13px;color:var(--sub)}
   .dangle button{border:1px solid var(--accent);background:transparent;color:var(--accent-d);border-radius:999px;padding:6px 14px;font-size:13px}
   .dangle button:hover{background:var(--accent);color:#fff}
@@ -320,13 +328,12 @@
     #chips{order:0;width:100%;margin:0}
     #input{order:1;flex:1 1 100%;font-size:16px;padding:4px 2px;min-height:28px}
     #clip{order:2}#mic{order:3}
-    #mSel{order:4;flex:1 1 0;min-width:0;height:44px;font-size:16px;padding:0 10px;border-radius:12px;max-width:none}
+    #mSel,#eff{display:none}
+    #mchip{display:inline-flex;order:4;flex:1 1 0;min-width:0;justify-content:flex-end;align-items:center;gap:6px;height:36px;margin-left:auto;padding:0 12px;border:0;background:transparent;color:var(--sub);font-size:14px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #mchip:active{background:var(--field)}
     #send{order:5;margin-left:0}
-    #eff{order:6;width:100%}
     #clip,#mic,#send{width:44px;height:44px;border-radius:50%}
     #send{border-radius:50%}
-    #eff button{flex:1;padding:11px 4px;font-size:14px}
-    #eff{border-radius:12px}
     .note{font-size:11px;margin-top:6px}
     #toBottom{bottom:210px;right:14px;width:42px;height:42px}
     #toast{bottom:calc(220px + env(safe-area-inset-bottom))}
@@ -391,6 +398,7 @@
         <button id="mic" title="音声入力" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
         <button id="send" title="送信">↑</button>
       </div>
+      <button id="mchip" type="button" aria-haspopup="true"></button>
       <div class="tools">
         <select id="mSel" title="モデル"></select>
         <div class="seg" id="eff">
@@ -404,6 +412,7 @@
 </section>
 
 <div id="pop"></div>
+<div id="emenu" hidden></div>
 <div id="toast"></div>
 
 <div id="login"><button class="lclose" id="lClose2" title="あとでする">✕</button><div class="lbox">
@@ -995,6 +1004,7 @@ function renderTools(){
     sel.value = state.ui.model;
   }
   $('eff').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.e===state.ui.effort));
+  $('mchip').textContent = chipText();
   const c = cur(), search = c && c.type==='search';
   $('input').placeholder = search ? '調べたいことを入力' : 'なんでも話しかけてください';
   $('note').textContent = NOTE_TEXT;
@@ -1003,6 +1013,28 @@ function renderTools(){
 }
 function render(){ renderList(); renderMsgs(); renderTools(); }
 
+const EF_JA = {low:'Low', medium:'Medium', high:'High'};
+function chipText(){
+  const api = state.settings.mode==='api';
+  const nm = api ? (state.settings.models[state.settings.provider]||PROVIDERS[state.settings.provider].model||'API') : FAKE_MODELS[state.ui.model].name;
+  return nm+' · '+EF_JA[state.ui.effort];
+}
+function closeEmenu(){ $('emenu').hidden = true; }
+function openEmenu(){
+  const m=$('emenu'), api = state.settings.mode==='api';
+  let h='';
+  if(!api){ h+='<div class="eh">モデル</div>'+FAKE_MODELS.map((f,i)=>`<button data-m="${i}" class="${i===state.ui.model?'on':''}">${f.name} ×${f.mult}</button>`).join('')+'<hr>'; }
+  h+='<div class="eh">エフォート（高いほど長く考える）</div>'+['low','medium','high'].map(e=>`<button data-e="${e}" class="${e===state.ui.effort?'on':''}">${EF_JA[e]}</button>`).join('');
+  m.innerHTML=h; m.hidden=false;
+  m.style.bottom=(innerHeight-$('composer').getBoundingClientRect().top+8)+'px';
+  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.m!==undefined) state.ui.model=+b.dataset.m; else state.ui.effort=b.dataset.e;
+    save(); renderTools(); closeEmenu();
+  });
+}
+$('mchip').onclick = e=>{ e.stopPropagation(); $('emenu').hidden ? openEmenu() : closeEmenu(); };
+document.addEventListener('click', e=>{ if(!$('emenu').hidden && !$('emenu').contains(e.target)) closeEmenu(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeEmenu(); });
 $('mSel').onchange = e=>{ state.ui.model = +e.target.value; save(); };
 $('eff').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.ui.effort=b.dataset.e; save(); renderTools(); });
 
