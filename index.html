@@ -1085,7 +1085,7 @@ document.addEventListener('click', e=>{ if(!$('pop').contains(e.target)) closeMe
 function renameChat(id){
   const c=state.chats.find(x=>x.id===id); if(!c) return;
   const t=prompt('チャットの名前', c.title);
-  if(t!==null && t.trim()){ c.title=t.trim().slice(0,40); save(); render(); }
+  if(t!==null && t.trim()){ c.title=t.trim().slice(0,40); track('rename'); checkAch(); save(); render(); }
 }
 function moveFolder(id){
   const c=state.chats.find(x=>x.id===id); if(!c) return;
@@ -1093,12 +1093,12 @@ function moveFolder(id){
   const t=prompt('フォルダ名を入力してください（空にするとフォルダから出ます）'+(ex.length?'\n今あるフォルダ: '+ex.join(' / '):''), c.folder||'');
   if(t===null) return;
   const v=t.trim().slice(0,20);
-  if(v) c.folder=v; else delete c.folder;
+  if(v){ c.folder=v; track('folder'); checkAch(); } else delete c.folder;
   save(); renderList();
 }
 function chatMenu(c, anchor){
   menu(anchor, [
-    [c.pin?'ピン留めを外す':'ピン留めする', ()=>{ c.pin=!c.pin; if(!c.pin) delete c.pin; save(); renderList(); }],
+    [c.pin?'ピン留めを外す':'ピン留めする', ()=>{ c.pin=!c.pin; if(!c.pin) delete c.pin; else { track('pin'); checkAch(); } save(); renderList(); }],
     ['名前を変更', ()=>renameChat(c.id)],
     ['フォルダへ移動', ()=>moveFolder(c.id)],
     ['Markdownで書き出す', ()=>exportChat(c)],
@@ -1763,6 +1763,9 @@ function addDaily(n){
 function track(k,n=1){ state.stats[k]=(state.stats[k]||0)+n; }
 const totalTok = () => (state.fakeTotal||0)+(state.total||0);
 const S = k => state.stats[k]||0;
+const streakDays = ()=>{ let n=0; const d=new Date(); if(!(state.daily[dayKey(d)]>0)) d.setDate(d.getDate()-1); while(state.daily[dayKey(d)]>0){ n++; d.setDate(d.getDate()-1); } return n; };
+const maxDaily = ()=>Math.max(0,...Object.values(state.daily||{}).map(Number));
+const langCount = ()=>Object.keys(state.langs||{}).length;
 const ACH = [
   {id:'first', icon:'🌱', name:'はじめての相づち', desc:'はじめて話しかける', ok:()=>S('msgs')>=1},
   {id:'ten', icon:'💬', name:'うんうん10回', desc:'10回話しかける', ok:()=>S('msgs')>=10},
@@ -1783,7 +1786,53 @@ const ACH = [
   {id:'mem', icon:'💾', name:'覚えさせた', desc:'「覚えて」と話しかける', ok:()=>S('mem')>=1},
   {id:'exp', icon:'📦', name:'持ち帰り', desc:'チャットを書き出す', ok:()=>S('exports')>=1},
   {id:'high', icon:'🧠', name:'本気を出した', desc:'Highで話しかける', ok:()=>S('high')>=1},
-  {id:'god', icon:'👑', name:'ゴッド降臨', desc:'ウン・ゴッドを使う', ok:()=>S('god')>=1}
+  {id:'god', icon:'👑', name:'ゴッド降臨', desc:'ウン・ゴッドを使う', ok:()=>S('god')>=1},
+  {id:'m500', icon:'📣', name:'常連さん', desc:'500回話しかける', ok:()=>S('msgs')>=500},
+  {id:'m1000', icon:'🏆', name:'千本うんうん', desc:'1000回話しかける', ok:()=>S('msgs')>=1000},
+  {id:'tok4', icon:'🚀', name:'1000万トークン', desc:'累計1000万トークンを消費', ok:()=>totalTok()>=1e7},
+  {id:'tok5', icon:'🌌', name:'100億トークン', desc:'累計100億トークンを消費', ok:()=>totalTok()>=1e10},
+  {id:'tok6', icon:'🪐', name:'1兆トークン', desc:'累計1兆トークンを消費', ok:()=>totalTok()>=1e12},
+  {id:'d1', icon:'📈', name:'今日はよく使った', desc:'1日で10万トークンを消費', ok:()=>maxDaily()>=1e5},
+  {id:'d2', icon:'🎇', name:'使いすぎの日', desc:'1日で100万トークンを消費', ok:()=>maxDaily()>=1e6},
+  {id:'s10', icon:'🕵️', name:'検索の達人', desc:'Kensakuで10回検索する', ok:()=>S('search')>=10},
+  {id:'c10', icon:'👨‍💻', name:'適当コードの達人', desc:'tekitou codeを10回使う', ok:()=>S('code')>=10},
+  {id:'trio', icon:'🎪', name:'三刀流', desc:'Aizuchi・Kensaku・Codeをぜんぶ使う', ok:()=>S('search')>=1&&S('code')>=1&&S('msgs')>S('search')+S('code')},
+  {id:'l5', icon:'🌍', name:'多言語エンジニア', desc:'5つの言語でコードを書かせる', ok:()=>langCount()>=5},
+  {id:'l12', icon:'🗺️', name:'言語コレクター', desc:'12の言語でコードを書かせる', ok:()=>langCount()>=12},
+  {id:'l22', icon:'🌈', name:'全言語制覇', desc:'22の言語すべてでコードを書かせる', ok:()=>langCount()>=22},
+  {id:'cp1', icon:'📋', name:'コピペの民', desc:'返事をコピーする', ok:()=>S('copies')>=1},
+  {id:'cp10', icon:'⌨️', name:'Ctrl+C Ctrl+V', desc:'返事を10回コピーする', ok:()=>S('copies')>=10},
+  {id:'up5', icon:'😊', name:'褒め上手', desc:'返事を5回いいねする', ok:()=>S('up')>=5},
+  {id:'down1', icon:'🌶️', name:'辛口評価', desc:'返事に「よくない」をつける', ok:()=>S('down')>=1},
+  {id:'fb10', icon:'⭐', name:'評価マニア', desc:'返事を10回評価する', ok:()=>S('up')+S('down')>=10},
+  {id:'rg10', icon:'♻️', name:'やり直しの鬼', desc:'返事を10回やり直す', ok:()=>S('regen')>=10},
+  {id:'sk10', icon:'💨', name:'超せっかち', desc:'考えるのを10回省略する', ok:()=>S('skips')>=10},
+  {id:'f5', icon:'🗂️', name:'資料もりもり', desc:'ファイルを5個添付する', ok:()=>S('files')>=5},
+  {id:'f20', icon:'📚', name:'読んだふりの達人', desc:'ファイルを20個添付する', ok:()=>S('files')>=20},
+  {id:'n10', icon:'🦉', name:'夜型人間', desc:'深夜0〜5時に10回話しかける', ok:()=>S('night')>=10},
+  {id:'morn', icon:'🌅', name:'早起きさん', desc:'朝5〜9時に話しかける', ok:()=>S('morning')>=1},
+  {id:'st3', icon:'📅', name:'三日続いた', desc:'3日連続で使う', ok:()=>streakDays()>=3},
+  {id:'st7', icon:'🗓️', name:'一週間うんうん', desc:'7日連続で使う', ok:()=>streakDays()>=7},
+  {id:'st14', icon:'🎖️', name:'二週間の習慣', desc:'14日連続で使う', ok:()=>streakDays()>=14},
+  {id:'hi10', icon:'💪', name:'常に本気', desc:'Highで10回話しかける', ok:()=>S('high')>=10},
+  {id:'god10', icon:'🔱', name:'神の常連', desc:'ウン・ゴッドで10回話しかける', ok:()=>S('god')>=10},
+  {id:'mem5', icon:'📝', name:'メモ魔', desc:'5回「覚えて」と話しかける', ok:()=>S('mem')>=5},
+  {id:'login', icon:'🔑', name:'ログインしてみた', desc:'ログインする（見せかけです）', ok:()=>!!state.ui.loggedIn},
+  {id:'plan', icon:'💎', name:'プラン変更', desc:'プランを変える（お支払いは不要です）', ok:()=>state.ui.plan && state.ui.plan!=='free'},
+  {id:'dark', icon:'🌑', name:'ダークサイド', desc:'テーマをブラックにする', ok:()=>state.ui.theme==='dark'},
+  {id:'bigf', icon:'🔎', name:'大きな文字', desc:'文字の大きさを「大」にする', ok:()=>state.ui.font==='l'},
+  {id:'pin', icon:'📌', name:'ピン留め', desc:'チャットをピン留めする', ok:()=>S('pin')>=1},
+  {id:'fold', icon:'🗃️', name:'整理整頓', desc:'チャットをフォルダに入れる', ok:()=>S('folder')>=1},
+  {id:'ren', icon:'🏷️', name:'名前をつけた', desc:'チャットの名前を変える', ok:()=>S('rename')>=1},
+  {id:'pmy', icon:'🛠️', name:'プラグイン職人', desc:'自分のプラグインを作る', ok:()=>(state.plugins.user||[]).length>=1 || !!(state.plugins.my||'').trim()},
+  {id:'longc', icon:'🧵', name:'長話', desc:'ひとつのチャットで40回やりとりする', ok:()=>state.chats.some(c=>c.messages.length>=40)},
+  {id:'chats10', icon:'🗒️', name:'話題が豊富', desc:'チャットを10個つくる', ok:()=>state.chats.length>=10},
+  {id:'unun', icon:'🤝', name:'うんで返す', desc:'AIに「うん」と話しかける', ok:()=>S('unun')>=1},
+  {id:'thx', icon:'🙏', name:'感謝の気持ち', desc:'AIにお礼を言う', ok:()=>S('thanks')>=1},
+  {id:'sorry', icon:'🙇', name:'ごめんなさい', desc:'AIにあやまる', ok:()=>S('sorry')>=1},
+  {id:'abort', icon:'✋', name:'やっぱりやめた', desc:'返事の途中で止める', ok:()=>S('abort')>=1},
+  {id:'route', icon:'🔗', name:'近道を使った', desc:'URLの #Code などから新しいチャットを開く', ok:()=>S('route')>=1},
+  {id:'longt', icon:'📜', name:'長文さん', desc:'200文字以上で話しかける', ok:()=>S('longtext')>=1}
 ];
 function checkAch(){
   const got=[];
@@ -1821,7 +1870,7 @@ function openPlan(){
     const sp=d.querySelectorAll('h3 span'); sp[0].textContent=p.name; sp[1].textContent=p.price+' / 月';
     p.pts.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; d.querySelector('ul').appendChild(li); });
     const bt=d.querySelector('button'); bt.textContent = state.ui.plan===p.id ? '現在のプラン' : 'このプランにする'; bt.disabled = state.ui.plan===p.id;
-    bt.onclick=()=>{ state.ui.plan=p.id; save(); toast(p.id==='free' ? 'うん。そのままです' : 'お支払いは不要です。中身は変わりません'); openPlan(); };
+    bt.onclick=()=>{ state.ui.plan=p.id; checkAch(); save(); toast(p.id==='free' ? 'うん。そのままです' : 'お支払いは不要です。中身は変わりません'); openPlan(); };
     b.appendChild(d);
   });
 }
@@ -1920,7 +1969,7 @@ function personaSys(t){
   return t+x;
 }
 async function send(){
-  if(busy){ ctrl && ctrl.abort(); return; }
+  if(busy){ if(ctrl){ track('abort'); ctrl.abort(); } return; }
   if(listening && rec){ micSuppress = true; try{ rec.abort() }catch(e){} }
   const text = $('input').value.trim();
   const ct = cur() ? cur().type : state.lastType;
@@ -1937,7 +1986,11 @@ async function send(){
   let memSaved = false;
   if(c.type==='aizuchi' && /覚えて|おぼえて|覚えとい|メモして/.test(text)){ state.memory.push({t:text.slice(0,80), at:Date.now()}); state.memory = state.memory.slice(-50); memSaved = true; track('mem'); }
   track('msgs'); if(c.type==='search') track('search'); if(c.type==='code') track('code'); if(files.length) track('files', files.length);
-  if(new Date().getHours()<5) track('night');
+  { const hr = new Date().getHours(); if(hr<5) track('night'); else if(hr>=5 && hr<9) track('morning'); }
+  if(text==='うん' || text==='うんうん') track('unun');
+  if(/ありがと|感謝|サンキュ/.test(text)) track('thanks');
+  if(/ごめん|すみません|申し訳/.test(text)) track('sorry');
+  if(text.length>=200) track('longtext');
   if(state.ui.effort==='high') track('high');
   if(!api && state.ui.model===4) track('god');
   pendingFiles = []; renderChips();
@@ -2057,6 +2110,7 @@ async function respond(c, text, files, opts){
     if(tokens){ state.total += tokens; addDaily(tokens); }
   }
 
+  if(c.type==='code' && reply){ state.langs = state.langs || {}; for(const m of reply.matchAll(/```([\w#+-]+)/g)){ const f=m[1].toLowerCase(); if(CODE_LANGS.some(L=>L.fence===f)) state.langs[f] = 1; } }
   if(reply || (api && tokens)){
     c.messages.push({id:uid(), role:'assistant', content: reply || '…', results, thought, secs: thought ? secs : null, tokens, fake:!api, model:modelName, effort:ef, plugin:plugName||undefined, mem:opts.mem||undefined});
   }
@@ -2081,7 +2135,7 @@ function renderMem(){
     box.appendChild(r);
   });
 }
-$('sFont').onchange=e=>{ state.ui.font=e.target.value; save(); applyFont(); };
+$('sFont').onchange=e=>{ state.ui.font=e.target.value; save(); applyFont(); checkAch(); };
 $('sTyping').onchange=e=>{ state.ui.typing=e.target.checked; save(); };
 $('sUser').onchange=e=>{ state.ui.userName=e.target.value.trim().slice(0,12); save(); for(const k in helloCache) delete helloCache[k]; renderMsgs(); };
 $('sAi').onchange=e=>{ state.ui.aiName=e.target.value.trim().slice(0,12); save(); for(const k in helloCache) delete helloCache[k]; renderMsgs(); };
@@ -2146,7 +2200,7 @@ document.querySelectorAll('.ltabs button').forEach(b=>b.onclick=()=>setLoginMode
 $('lGo').onclick=()=>{
   const u=$('lUser').value.trim(), p=$('lPass').value;
   if(u===OK_USER && p===OK_PASS){
-    state.ui.loggedIn=true; save(); hideLogin(); updateAcct(); toast(loginMode==='up' ? '登録しました。ようこそ' : 'ログインしました');
+    state.ui.loggedIn=true; save(); hideLogin(); updateAcct(); checkAch(); toast(loginMode==='up' ? '登録しました。ようこそ' : 'ログインしました');
   }else{
     $('lMsg').textContent = loginMode==='up' ? 'ユーザー名は「user」、パスワードは「1234」しか登録できません。' : 'ユーザー名かパスワードが違います。';
   }
@@ -2205,7 +2259,7 @@ function renderPlug(){
     i.append(n, ds);
     if(p.mine){
       const ta = document.createElement('textarea'); ta.placeholder='例:\nそっか\nなるほどですね'; ta.value = state.plugins.my;
-      ta.oninput = ()=>{ state.plugins.my = ta.value.slice(0,8000); save(); updatePlugBtn(); };
+      ta.oninput = ()=>{ state.plugins.my = ta.value.slice(0,8000); save(); updatePlugBtn(); checkAch(); };
       i.appendChild(ta);
     } else {
       const sm = document.createElement('div'); sm.className='ps'; sm.textContent = '例: '+p.replies.slice(0,4).join(' / ');
@@ -2239,7 +2293,7 @@ function normPlugin(o){
 }
 function addUserPlugin(o){
   const p = {id:'u'+uid(), ...o};
-  state.plugins.user.push(p); state.plugins.enabled[p.id] = true;
+  state.plugins.user.push(p); state.plugins.enabled[p.id] = true; setTimeout(checkAch,0);
   save(); renderPlug(); updatePlugBtn();
   const box = $('plist'); box.scrollTop = box.scrollHeight;
 }
@@ -2397,7 +2451,7 @@ function openSettings(){
   $('sBase').value = s.baseUrl||''; $('sSys').value = s.sys;
   dlg.showModal();
 }
-$('sTheme').onchange = e=>{ state.ui.theme = e.target.value; save(); applyTheme(); };
+$('sTheme').onchange = e=>{ state.ui.theme = e.target.value; save(); applyTheme(); checkAch(); };
 $('sProv').onchange = ()=>{ stash(); showProv(); };
 $('sMode').onchange = toggleApi;
 $('openSettings').onclick = openSettings;
@@ -2463,7 +2517,7 @@ function applyRoute(){
   if(busy) return;
   const t = ROUTES[k] || state.lastType || 'aizuchi', c = cur();
   if(c && c.type===t && !c.messages.length){ $('input').focus(); return; }  // 空のチャットがあれば、それを使う
-  newChat(t); if(isMobile()) closeSide();
+  newChat(t); track('route'); checkAch(); if(isMobile()) closeSide();
 }
 window.addEventListener('hashchange', applyRoute);
 applyRoute();
