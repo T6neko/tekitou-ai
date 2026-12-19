@@ -116,6 +116,44 @@
   .sres .r .h{font-size:17px;color:#4a7fd4;margin:2px 0}
   :root[data-theme=dark] .sres .r .h{color:#8ab4f8}
   .sres .r .s{font-size:14px;line-height:1.6}
+  .sres .blk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;background:var(--card)}
+  .sres .blk>h4{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600}
+  .sres .def .w{font-size:22px;font-family:Georgia,"Hiragino Mincho ProN",serif}
+  .sres .def .p{font-size:12px;color:var(--sub);margin:2px 0 8px}
+  .sres .def ol{margin:0;padding-left:20px;font-size:14px;line-height:1.7}
+  .sres .imgs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .sres .imgs .t{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px}
+  .sres .imgs .c{font-size:11px;color:var(--sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sres .vids{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sres .vids .th{aspect-ratio:16/9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative}
+  .sres .vids .th b{position:absolute;right:5px;bottom:4px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;font-weight:400;padding:1px 5px;border-radius:4px}
+  .sres .vids .tt{font-size:13px;margin-top:4px;line-height:1.4}
+  .sres .vids .ch{font-size:11px;color:var(--sub)}
+  .sres .news .n{padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+  .sres .news .n:first-of-type{border-top:0;padding-top:0}
+  .sres .news .n small{display:block;color:var(--sub);font-size:11px}
+  .sres details.qa{border-top:1px solid var(--line);padding:8px 0}
+  .sres details.qa:first-of-type{border-top:0}
+  .sres details.qa summary{cursor:pointer;font-size:14px}
+  .sres details.qa div{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.6}
+  .sres .shop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sres .shop .it{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .sres .shop .em{font-size:30px}
+  .sres .shop .nm{font-size:12px;line-height:1.4;margin:2px 0}
+  .sres .shop .pr{font-size:14px;font-weight:600}
+  .sres .shop .st{font-size:11px;color:#c98a00}
+  .sres .map .m{height:90px;border-radius:8px;background:repeating-linear-gradient(45deg,#dfe8d6 0 12px,#e8eedd 12px 24px);position:relative;margin-bottom:8px;overflow:hidden}
+  :root[data-theme=dark] .sres .map .m{background:repeating-linear-gradient(45deg,#2f3a2c 0 12px,#34402f 12px 24px)}
+  .sres .map .m i{position:absolute;font-style:normal;font-size:20px;transform:translate(-50%,-100%)}
+  .sres .map .pl{font-size:13px;padding:4px 0;display:flex;justify-content:space-between;gap:8px}
+  .sres .map .pl span{color:var(--sub);white-space:nowrap}
+  .sres .wx{display:flex;align-items:center;gap:14px}
+  .sres .wx .e{font-size:44px}.sres .wx .d{font-size:28px;font-weight:600}.sres .wx .s{font-size:12px;color:var(--sub)}
+  .sres .calc{text-align:center}.sres .calc .ex{font-size:13px;color:var(--sub)}.sres .calc .an{font-size:30px;font-weight:600;margin-top:2px}
+  .sres .rel{display:flex;flex-wrap:wrap;gap:8px}
+  .sres .rel button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px}
+  .sres .rel button:hover{background:var(--hover)}
+
 
   /* composer */
   #composerWrap{padding:0 20px 14px}
@@ -622,6 +660,15 @@ const S_THOUGHTS = [
 const SITES = [['てきとう百科','tekito-hyakka.example'],['なんとなくニュース','nantonaku-news.example'],['知恵のふくろ','chie-fukuro.example'],['まあまあ速報','maamaa-sokuho.example'],['たぶん辞典','tabun-jiten.example'],['ゆるっとQ&A','yurutto-qa.example'],['ごにょごにょ通信','gonyogonyo.example']];
 const S_TITLES = ['{q}とは？ ざっくり解説','{q}について調べてみた結果、よくわからなかった','【悲報】{q}、実は存在しなかった説','{q}の歴史：昔からあったような気がする','{q}は体にいいの？ 悪いの？ 専門家「どちらでも」','今さら聞けない{q}の基本のき（たぶん）','{q}をめぐる3つの誤解（うち2つは誤解ではない）','{q} 最新ニュースまとめ（昨日くらい）','{q}の正しい読み方と、間違った読み方','{q}が突然ブームに？ 関係者「知らない」','【検証】{q}を1週間続けた結果、1週間経った','{q}ランキング TOP5（5位まで）'];
 const S_SNIPS = ['{q}には諸説あります。どの説も、それなりに説得力があります。','専門家によると、{q}は「状況による」とのことです。','一説では、{q}は昔から身近にあったとされています。','調査の結果、明確な答えは見つかりませんでしたが、雰囲気は伝わりました。','{q}について、多くの人が「聞いたことはある」と回答しています。','結論から言うと、{q}はあります。ない場合もあります。','{q}を理解するには、まず落ち着くことが大切です。','なお、本記事の内容は気分で書かれています。'];
+const S_DEF = ['{q}：ある、もしくはない物事のこと。','{q}：なんとなく人が思い浮かべるもの。','{q}：詳しくは、また今度。','{q}：{q}っぽいもの全般。','{q}：言われてみれば、そんな気がするもの。'];
+const S_IMG = [['🌄','{q} 風景'],['🧸','{q} かわいい'],['🍙','{q} たぶん食べ物'],['🌀','{q} イメージ'],['🪴','{q} 自然'],['🧩','{q} パズル'],['🎈','{q} イベント'],['🗿','{q} 像'],['🌸','{q} 春'],['🔭','{q} 遠景']];
+const S_VID = ['【10分で】{q}をざっくり理解する','{q}やってみた（結果は聞かないで）','{q}の秘密、ついに判明…？','寝ながら聞ける{q}の話','【作業用BGM】{q}について考える音','{q} 切り抜き集'];
+const S_CH = ['てきとうチャンネル','なんとなくTV','ゆるゆる大学','ぼんやり研究所','たぶん放送局'];
+const S_NEWS = ['{q}、各地で「あった」との声','{q}に関する新たな見解、特になし','専門家会議で{q}を議論、結論は持ち越し','{q}ブームの兆し？ 関係者「たぶん」','{q}をめぐり注目集まる、理由は不明','{q}の影響、「あるかもしれない」と発表'];
+const S_QA = [['{q}ってなんですか？','いい質問です。回答は「うん」です。'],['{q}は毎日やったほうがいい？','毎日でも、たまにでも、お好みです。'],['{q}の始め方は？','まず、始めたいと思うところから始めます。'],['{q}と似ているものは？','だいたい{q}に似ています。'],['{q}は危険ですか？','状況によります。状況は特にありません。'],['{q}っていつからあるの？','気づいたころには、もうありました。']];
+const S_SHOP = [['📦','{q} お得セット'],['🎁','{q} ギフト用'],['🧴','{q} 愛用品'],['🧢','{q} グッズ'],['📘','{q}の本（たぶん）'],['🔧','{q} 便利キット']];
+const S_PLACE = ['{q} 専門店（営業中かも）','カフェ {q}','{q}センター 本店','{q}ひろば','{q}ストア 駅前店','{q}の里'];
+const S_REL = ['{q} とは','{q} 意味','{q} 違い','{q} やり方','{q} おすすめ','{q} 初心者','{q} 歴史','{q} 口コミ','{q} 最新','{q} まとめ','{q} 無料','{q} 近く'];
 const S_AI = ['{q}については、いろいろな見方があります。たぶん。','{q}とは、だいたいそういうものです。','{q}は、あるときは{q}で、ないときは{q}ではありません。','結論：{q}です。おそらく。'];
 
 const PROVIDERS = {
@@ -800,14 +847,45 @@ function resultsEl(r){
   const cnt = document.createElement('div'); cnt.className='cnt'; cnt.textContent = '約 '+r.count.toLocaleString()+' 件（'+r.sec+' 秒）';
   const ai = document.createElement('div'); ai.className='ai'; ai.innerHTML='<small>AI概要</small><span></span>'; ai.querySelector('span').textContent = r.summary;
   w.append(cnt, ai);
-  r.items.forEach(it=>{
+  const blocks = (r.blocks||[]).slice();
+  const blk = (cls, title)=>{ const d=document.createElement('div'); d.className='blk '+cls; if(title){ const h=document.createElement('h4'); h.textContent=title; d.appendChild(h); } return d; };
+  const el = (tag, cls, txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+  const tile = (cls, hue, em)=>{ const t=el('div',cls,em); t.style.background='linear-gradient(135deg,hsl('+hue+',70%,82%),hsl('+((hue+40)%360)+',65%,72%))'; return t; };
+  const make = b=>{
+    let d;
+    switch(b.t){
+      case 'def': d=blk('def','辞書'); d.append(el('div','w',b.w), el('div','p',b.p)); { const ol=document.createElement('ol'); b.d.forEach(x=>ol.appendChild(el('li',null,x))); d.appendChild(ol); } break;
+      case 'img': d=blk('','画像'); { const g=el('div','imgs'); b.i.forEach(x=>{ const c=el('div'); c.append(tile('t',x.h,x.e), el('div','c',x.c)); g.appendChild(c); }); d.appendChild(g); } break;
+      case 'vid': d=blk('','動画'); { const g=el('div','vids'); b.i.forEach(x=>{ const c=el('div'); const th=tile('th',x.h,'▶'); th.appendChild(el('b',null,x.l)); c.append(th, el('div','tt',x.c), el('div','ch',x.n)); g.appendChild(c); }); d.appendChild(g); } break;
+      case 'news': d=blk('news','ニュース'); b.i.forEach(x=>{ const n=el('div','n',x.c); n.appendChild(el('small',null,x.n+' · '+x.a)); d.appendChild(n); }); break;
+      case 'qa': d=blk('','他の人はこちらも質問'); b.i.forEach(x=>{ const q=document.createElement('details'); q.className='qa'; q.append(el('summary',null,x.q), el('div',null,x.a)); d.appendChild(q); }); break;
+      case 'shop': d=blk('','ショッピング'); { const g=el('div','shop'); b.i.forEach(x=>{ const c=el('div','it'); c.append(el('div','em',x.e), el('div','nm',x.n), el('div','pr',x.p), el('div','st',x.s)); g.appendChild(c); }); d.appendChild(g); } break;
+      case 'map': d=blk('map','地図・お店'); { const m=el('div','m'); b.pins.forEach(x=>{ const i=el('i',null,'📍'); i.style.left=x[0]+'%'; i.style.top=x[1]+'%'; m.appendChild(i); }); d.appendChild(m); b.i.forEach(x=>{ const l=el('div','pl',x.n); l.appendChild(el('span',null,x.d)); d.appendChild(l); }); } break;
+      case 'wx': d=blk('','天気'); { const x=el('div','wx'); const t=el('div'); t.append(el('div','d',b.d), el('div','s',b.s)); x.append(el('div','e',b.e), t); d.appendChild(x); } break;
+      case 'calc': d=blk('calc','計算'); d.append(el('div','ex',b.ex), el('div','an',b.an)); break;
+      default: return null;
+    }
+    return d;
+  };
+  const pre = blocks.filter(b=>b.t==='wx'||b.t==='calc'||b.t==='def');
+  const rest = blocks.filter(b=>!(b.t==='wx'||b.t==='calc'||b.t==='def'));
+  pre.forEach(b=>{ const d=make(b); if(d) w.appendChild(d); });
+  const slots = r.items.length;
+  r.items.forEach((it,i)=>{
     const e = document.createElement('div'); e.className='r';
     e.innerHTML = '<div class="u"></div><div class="h"></div><div class="s"></div>';
     e.querySelector('.u').textContent = it.site+' · https://'+it.url;
     e.querySelector('.h').textContent = it.title;
     e.querySelector('.s').textContent = it.snip;
     w.appendChild(e);
+    if(i===0 || i===2 || i===slots-1){ const b=rest.shift(); if(b){ const d=make(b); if(d) w.appendChild(d); } }
   });
+  rest.forEach(b=>{ const d=make(b); if(d) w.appendChild(d); });
+  if((r.related||[]).length){
+    const d=blk('rel','関連する検索'); const g=el('div','rel');
+    r.related.forEach(q=>{ const b=el('button',null,q); b.type='button'; b.onclick=()=>{ const inp=$('input'); inp.value=q; autosize(); inp.focus(); }; g.appendChild(b); });
+    d.appendChild(g); w.appendChild(d);
+  }
   return w;
 }
 /* ---------- attachments (中身は読まない・送らない) ---------- */
@@ -1051,12 +1129,31 @@ function mkThought(type, q, n){
 function mkResults(q){
   const qq = q.length>16 ? q.slice(0,16)+'…' : q;
   const f = t=>t.replace(/\{q\}/g,qq);
-  const sites = shuffle(SITES).slice(0,4), titles = shuffle(S_TITLES), snips = shuffle(S_SNIPS);
+  const sites = shuffle(SITES).slice(0,5), titles = shuffle(S_TITLES), snips = shuffle(S_SNIPS);
+  const H = ()=>Math.floor(Math.random()*360), R = n=>1+Math.floor(Math.random()*n);
+  const gen = {
+    def: ()=>({t:'def', w:qq, p:'名詞 ／ たぶん辞典', d:shuffle(S_DEF).slice(0,2+(Math.random()<.5?1:0)).map(f)}),
+    img: ()=>({t:'img', i:shuffle(S_IMG).slice(0,4).map(x=>({e:x[0], c:f(x[1]), h:H()}))}),
+    vid: ()=>({t:'vid', i:shuffle(S_VID).slice(0,2).map(x=>({c:f(x), n:pick(S_CH)+' · '+R(90)+'万回視聴', l:R(9)+':'+String(Math.floor(Math.random()*60)).padStart(2,'0'), h:H()}))}),
+    news: ()=>({t:'news', i:shuffle(S_NEWS).slice(0,3).map(x=>({c:f(x), n:pick(SITES)[0], a:R(23)+'時間前'}))}),
+    qa: ()=>({t:'qa', i:shuffle(S_QA).slice(0,3).map(x=>({q:f(x[0]), a:f(x[1])}))}),
+    shop: ()=>({t:'shop', i:shuffle(S_SHOP).slice(0,3).map(x=>({e:x[0], n:f(x[1]), p:'¥'+(R(98)*100+80).toLocaleString(), s:'★'+(3+Math.random()*1.9).toFixed(1)+'（'+R(999)+'）'}))}),
+    map: ()=>({t:'map', pins:[0,1,2].map(()=>[10+Math.random()*80, 40+Math.random()*50]), i:shuffle(S_PLACE).slice(0,3).map(x=>({n:f(x), d:(Math.random()*4+.1).toFixed(1)+' km'}))})
+  };
+  const blocks = [];
+  if(/天気|気温|雨|晴れ|weather/i.test(q)) blocks.push({t:'wx', e:pick(['☀️','⛅','☁️','🌧️','🌈']), d:R(35)+'°C', s:pick(['降水確率 '+R(9)*10+'%','たぶん晴れ','体感はだいたい暑い','傘はあってもなくても'])});
+  const m = q.replace(/[＋－×÷]/g,c=>({'＋':'+','－':'-','×':'*','÷':'/'}[c])).match(/^\s*(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)\s*=?\s*$/);
+  if(m){ const a=+m[1], b=+m[3], v = m[2]==='+'?a+b : m[2]==='-'?a-b : m[2]==='*'?a*b : (b? a/b : NaN); const near = Number.isFinite(v) ? Math.round(v*(0.9+Math.random()*.2)*100)/100 : '？'; blocks.push({t:'calc', ex:q.trim()+' =', an:'だいたい '+near}); }
+  if(!blocks.length && Math.random()<.45) blocks.push(gen.def());
+  const kinds = shuffle(['img','vid','news','qa','shop','map']).slice(0, 3+(Math.random()<.5?1:0));
+  kinds.forEach(k=>blocks.push(gen[k]()));
   return {
     count: 80000 + Math.floor(Math.random()*9000000),
     sec: (0.2 + Math.random()*0.7).toFixed(2),
     summary: f(pick(S_AI)),
-    items: sites.map((s,i)=>({ site:s[0], url:s[1]+'/'+Math.random().toString(36).slice(2,8), title:f(titles[i]), snip:f(snips[i]) }))
+    items: sites.map((s,i)=>({ site:s[0], url:s[1]+'/'+Math.random().toString(36).slice(2,8), title:f(titles[i]), snip:f(snips[i]) })),
+    blocks,
+    related: shuffle(S_REL).slice(0,6).map(f)
   };
 }
 
