@@ -163,6 +163,9 @@
   .plug .px{border:0;background:none;color:var(--sub);font-size:15px;padding:2px 4px}
   .plug .px:hover{color:#e5484d}
   .plug textarea{height:84px;margin-top:8px}
+  .trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .trio button{padding:9px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+  .trio .pri{background:var(--accent);border-color:var(--accent);color:#fff}
   .sw{position:relative;width:42px;height:24px;flex-shrink:0;display:block;margin:0 !important}
   .sw input{opacity:0;width:0;height:0;position:absolute}
   .sw span{position:absolute;inset:0;background:var(--line);border-radius:12px;transition:.15s;cursor:pointer}
@@ -339,17 +342,12 @@
     <div class="hint">スイッチをオンにすると接続され、相づちの種類が増えます。複数つなぐと、全部の中からランダムに返します。すべて切ると、ふつうの相づちに戻ります。</div>
     <div id="plist"></div>
 
-    <label>プラグインを作る</label>
-    <input type="text" id="pName" placeholder="プラグイン名（例: 先生）" maxlength="20">
-    <textarea id="pReplies" placeholder="返事を1行に1つ書きます&#10;例:&#10;よくできました&#10;がんばったね" style="margin-top:8px;height:90px"></textarea>
-    <div class="btns" style="margin-top:8px"><button class="addbtn" id="pAdd">追加して接続</button></div>
-
-    <label>URLまたはJSONから読み込む</label>
-    <div class="row2"><input type="text" id="pUrl" placeholder="https://…/plugin.json  または  {&quot;name&quot;:&quot;…&quot;,&quot;replies&quot;:[&quot;…&quot;]}"><button id="pImport">読み込む</button></div>
-    <div class="hint">形式は {"name":"名前","desc":"説明","replies":["返事1","返事2"]} です。URLの場合は、そのサイトがブラウザからの読み込みを許可している必要があります。</div>
-    <label>ファイルで書き出し・読み込み</label>
-    <div class="row2"><button id="pExport">カスタムを書き出す</button><button id="pFileBtn">ファイルから読み込む</button></div>
-    <div class="hint">自分で作ったプラグインとカスタム返事を、JSONファイルで保存したり、読み込んだりできます。この処理は、すべてこのブラウザの中だけで行われ、ファイルはどこにも送信されません。</div>
+    <label>プラグイン名</label>
+    <input type="text" id="pName" placeholder="例: 先生" maxlength="20">
+    <label>返事</label>
+    <textarea id="pReplies" placeholder="1行に1つ書きます&#10;例:&#10;よくできました&#10;がんばったね"></textarea>
+    <div class="trio"><button id="pExport">書き出す</button><button id="pFileBtn">読み込む</button><button class="pri" id="pAdd">接続</button></div>
+    <div class="hint">「書き出す」は、いま書いている内容をJSONファイルにします。「読み込む」はファイルの内容を入力欄に入れます（複数入りのファイルは、そのまま全部つなぎます）。ファイルの処理は、このブラウザの中だけで行います。</div>
     <input type="file" id="pFile" accept=".json,application/json" multiple hidden>
     <div class="pmsg" id="pMsg"></div>
     <div class="btns"><button class="pri" id="pClose">閉じる</button></div>
@@ -1477,18 +1475,6 @@ function importPluginObj(o){
   made.forEach(addUserPlugin);
   return made;
 }
-$('pImport').onclick = async ()=>{
-  const v = $('pUrl').value.trim(); if(!v) return;
-  try{
-    let o;
-    if(/^https?:\/\//i.test(v)){
-      const r = await fetch(v); if(!r.ok) throw new Error('取得できませんでした（'+r.status+'）。');
-      o = await r.json();
-    } else o = JSON.parse(v);
-    const made = importPluginObj(o);
-    $('pUrl').value=''; plugMsg(made.map(m=>'「'+m.name+'」').join('')+'を読み込んで接続しました。', true);
-  }catch(e){ plugMsg('読み込めませんでした: '+(e.message||e), false); }
-};
 function downloadJSON(obj, name){
   const b = new Blob([JSON.stringify(obj,null,2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
@@ -1496,11 +1482,18 @@ function downloadJSON(obj, name){
   setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
 }
 $('pExport').onclick = ()=>{
-  const list = state.plugins.user.map(p=>({name:p.name, desc:p.desc||'', replies:p.replies}));
-  const my = myReplies(); if(my.length) list.unshift({name:'カスタム返事', desc:'自分で決めた返事です。', replies:my});
-  if(!list.length){ plugMsg('書き出せるカスタムプラグインがありません。', false); return; }
-  downloadJSON({format:'unun-ai-plugins', version:1, plugins:list}, 'unun-ai-plugins.json');
-  plugMsg(list.length+'個を書き出しました。', true);
+  try{
+    const name = $('pName').value.trim(), has = $('pReplies').value.trim();
+    let list, fname = 'unun-ai-plugins.json';
+    if(name || has){ const o = normPlugin({name, replies:$('pReplies').value.split('\n')}); list=[{name:o.name, desc:o.desc||'', replies:o.replies}]; fname = safeName(o.name)+'.json'; }
+    else {
+      list = state.plugins.user.map(p=>({name:p.name, desc:p.desc||'', replies:p.replies}));
+      const my = myReplies(); if(my.length) list.unshift({name:'カスタム返事', desc:'自分で決めた返事です。', replies:my});
+      if(!list.length){ plugMsg('書き出す内容がありません。名前と返事を書いてください。', false); return; }
+    }
+    downloadJSON({format:'unun-ai-plugins', version:1, plugins:list}, fname);
+    plugMsg(list.length+'個を書き出しました。', true);
+  }catch(e){ plugMsg(e.message, false); }
 };
 $('pFileBtn').onclick = ()=>$('pFile').click();
 $('pFile').onchange = async e=>{
@@ -1509,11 +1502,18 @@ $('pFile').onchange = async e=>{
   for(const f of files.slice(0,10)){
     try{
       if(f.size > 1048576) throw new Error('大きすぎます（1MBまで）。');
-      const made = importPluginObj(JSON.parse(await f.text()));   // ブラウザ内で読むだけ。送信はしない
-      made.forEach(m=>names.push('「'+m.name+'」'));
+      let o = JSON.parse(await f.text());      // ブラウザ内で読むだけ。送信はしない
+      if(o && !Array.isArray(o) && Array.isArray(o.plugins)) o = o.plugins;
+      const list = Array.isArray(o) ? o : [o];
+      if(files.length===1 && list.length===1){
+        const n = normPlugin(list[0]);
+        $('pName').value = n.name; $('pReplies').value = n.replies.join('\n');
+        plugMsg('「'+n.name+'」を入力欄に読み込みました。「接続」で追加します。', true); return;
+      }
+      importPluginObj(o).forEach(m=>names.push('「'+m.name+'」'));
     }catch(err){ errs.push(f.name+': '+(err.message||err)); }
   }
-  if(names.length) plugMsg(names.join('')+'をファイルから読み込んで接続しました。'+(errs.length?' 読み込めなかったファイル: '+errs.join(' / '):''), true);
+  if(names.length) plugMsg(names.join('')+'を読み込んで接続しました。'+(errs.length?' 読み込めなかったファイル: '+errs.join(' / '):''), true);
   else if(errs.length) plugMsg('読み込めませんでした: '+errs.join(' / '), false);
 };
 
