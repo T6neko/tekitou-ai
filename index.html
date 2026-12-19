@@ -50,8 +50,8 @@
   .brand{padding:18px 18px 8px;font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:21px;display:flex;align-items:center;gap:8px}
   .brand #closeSide{margin-left:auto;border:0;background:none;color:var(--sub);font-size:16px;padding:4px 6px;border-radius:6px}
   .brand #closeSide:hover{background:var(--active)}
-  .newRow{display:flex;gap:8px;margin:8px 12px}
-  .newRow button{flex:1;padding:9px 6px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--accent-d);font-weight:500;font-size:13px}
+  .newRow{display:flex;gap:6px;margin:8px 12px}
+  .newRow button{flex:1;white-space:nowrap;padding:9px 2px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--accent-d);font-weight:500;font-size:13px}
   .newRow button:hover{background:var(--hover)}
   .label{font-size:12px;color:var(--sub);padding:12px 18px 4px}
   #list{flex:1;overflow-y:auto;padding:0 8px}
@@ -116,6 +116,12 @@
   .sres .r .h{font-size:17px;color:#4a7fd4;margin:2px 0}
   :root[data-theme=dark] .sres .r .h{color:#8ab4f8}
   .sres .r .s{font-size:14px;line-height:1.6}
+  .codeblk{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft)}
+  .codeblk .ch{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}
+  .codeblk .ch button{border:0;background:none;color:var(--sub);font-size:12px;padding:4px 8px;border-radius:6px}
+  .codeblk .ch button:hover{background:var(--hover)}
+  .codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK JP",monospace;tab-size:4}
+  .bubble.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6}
   .sres .blk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;background:var(--card)}
   .sres .blk>h4{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600}
   .sres .def .w{font-size:22px;font-family:Georgia,"Hiragino Mincho ProN",serif}
@@ -409,6 +415,7 @@
   <div class="newRow">
     <button id="newA">＋ Aizuchi</button>
     <button id="newS">＋ Kensaku</button>
+    <button id="newC">＋ Code</button>
   </div>
   <input id="q" type="search" placeholder="チャットを検索" autocomplete="off">
   <div class="label">チャット</div>
@@ -669,6 +676,309 @@ const S_QA = [['{q}ってなんですか？','いい質問です。回答は「�
 const S_SHOP = [['📦','{q} お得セット'],['🎁','{q} ギフト用'],['🧴','{q} 愛用品'],['🧢','{q} グッズ'],['📘','{q}の本（たぶん）'],['🔧','{q} 便利キット']];
 const S_PLACE = ['{q} 専門店（営業中かも）','カフェ {q}','{q}センター 本店','{q}ひろば','{q}ストア 駅前店','{q}の里'];
 const S_REL = ['{q} とは','{q} 意味','{q} 違い','{q} やり方','{q} おすすめ','{q} 初心者','{q} 歴史','{q} 口コミ','{q} 最新','{q} まとめ','{q} 無料','{q} 近く'];
+/* ---------- tekitou code: ぜんぶ適当なコード ---------- */
+const C_FN = ['unun','tekito','nantonaku','fuwafuwa','maamaa','tabun','yurutto','gonyo','pokapoka','mogumogu','kitto','sorosoro'];
+const C_VAR = ['x','y','tmp','data','foo','bar','value','thing','memo','kimochi','hoge','fuga'];
+const C_STR = ['うん','たぶん','なんとなく','OK','ふむ','hello','TODO: あとで','なるほど','だいじょうぶ'];
+const CODE_LANGS = [
+{id:'python', name:'Python', fence:'python', re:/python|パイソン|py\b/i,
+ tpl:`def {f}({a}, {b}):
+{BODY}
+    return {a}
+
+
+print({f}({n}, "{s}"))`,
+ body:['    {a} = [{n}, {m}, {n}]','    for i in range({m}):\n        {b} = str(i) + "{s}"','    if len({a}) > {n}:\n        print("{s}")','    {v} = "{s}".upper()','    # TODO: ここに何か書く','    try:\n        pass\n    except Exception:\n        print("{s}")']},
+{id:'javascript', name:'JavaScript', fence:'javascript', re:/javascript|\bjs\b|ジャバスクリプト|node/i,
+ tpl:`function {f}({a}, {b}) {
+{BODY}
+  return {a};
+}
+
+console.log({f}({n}, "{s}"));`,
+ body:['  const {v} = [{n}, {m}].map(x => x * {n});','  if ({a} > {n}) {\n    console.log("{s}");\n  }','  for (let i = 0; i < {m}; i++) {\n    {b} += "{s}";\n  }','  setTimeout(() => console.log("{s}"), {n} * 100);','  // たぶん動く','  {a} = {a} ?? {n};']},
+{id:'typescript', name:'TypeScript', fence:'typescript', re:/typescript|\bts\b|タイプスクリプト/i,
+ tpl:`function {f}({a}: number, {b}: string): number {
+{BODY}
+  return {a};
+}
+
+console.log({f}({n}, "{s}"));`,
+ body:['  const {v}: number[] = [{n}, {m}];','  if ({a} > {n}) {\n    console.log("{s}");\n  }','  for (let i = 0; i < {m}; i++) {\n    {b} += "{s}";\n  }','  // @ts-ignore\n  {a} = {a} as any;','  const {v} = {b} as unknown as number;']},
+{id:'java', name:'Java', fence:'java', re:/java(?!script)|ジャバ/i,
+ tpl:`public class Main {
+    static int {f}(int {a}, String {b}) {
+{BODY}
+        return {a};
+    }
+
+    public static void main(String[] args) {
+        System.out.println({f}({n}, "{s}"));
+    }
+}`,
+ body:['        int {v} = {n} * {m};','        for (int i = 0; i < {m}; i++) {\n            System.out.println("{s}");\n        }','        if ({a} > {n}) {\n            {b} = "{s}";\n        }','        // TODO: あとで考える','        Object {v}2 = new Object();']},
+{id:'c', name:'C', fence:'c', re:/(^|[^a-z+#])c(言語|\b)(?![+#])|シー言語/i,
+ tpl:`#include <stdio.h>
+
+int {f}(int {a}, int {b}) {
+{BODY}
+    return {a};
+}
+
+int main(void) {
+    printf("%d\\n", {f}({n}, {m}));
+    return 0;
+}`,
+ body:['    int {v} = {n} * {m};','    for (int i = 0; i < {m}; i++) {\n        printf("{s}\\n");\n    }','    if ({a} > {n}) {\n        {b} = {m};\n    }','    /* たぶん大丈夫 */','    int *p = NULL;\n    if (p) {a}++;']},
+{id:'cpp', name:'C++', fence:'cpp', re:/c\+\+|cpp|シープラスプラス/i,
+ tpl:`#include <iostream>
+#include <vector>
+
+int {f}(int {a}, std::string {b}) {
+{BODY}
+    return {a};
+}
+
+int main() {
+    std::cout << {f}({n}, "{s}") << std::endl;
+}`,
+ body:['    std::vector<int> {v} = {{n}, {m}};','    for (auto &x : {v}) {\n        x *= {n};\n    }','    if ({a} > {n}) {\n        std::cout << "{s}" << std::endl;\n    }','    auto {v}2 = [&]() { return {a} + {m}; };','    // TODO: テンプレートにする']},
+{id:'csharp', name:'C#', fence:'csharp', re:/c#|csharp|シーシャープ/i,
+ tpl:`using System;
+
+class Program
+{
+    static int {f}(int {a}, string {b})
+    {
+{BODY}
+        return {a};
+    }
+
+    static void Main()
+    {
+        Console.WriteLine({f}({n}, "{s}"));
+    }
+}`,
+ body:['        var {v} = new[] { {n}, {m} };','        foreach (var x in {v})\n        {\n            Console.WriteLine("{s}");\n        }','        if ({a} > {n})\n        {\n            {b} = "{s}";\n        }','        // TODO: async にする']},
+{id:'go', name:'Go', fence:'go', re:/\bgo\b|golang|ゴー言語/i,
+ tpl:`package main
+
+import "fmt"
+
+func {f}({a} int, {b} string) int {
+{BODY}
+	return {a}
+}
+
+func main() {
+	fmt.Println({f}({n}, "{s}"))
+}`,
+ body:['	{v} := []int{{n}, {m}}','	for i := 0; i < {m}; i++ {\n		fmt.Println("{s}")\n	}','	if {a} > {n} {\n		{b} = "{s}"\n	}','	// TODO: エラー処理','	defer fmt.Println("{s}")']},
+{id:'rust', name:'Rust', fence:'rust', re:/rust|ラスト/i,
+ tpl:`fn {f}({a}: i32, {b}: &str) -> i32 {
+{BODY}
+    {a}
+}
+
+fn main() {
+    println!("{}", {f}({n}, "{s}"));
+}`,
+ body:['    let {v} = vec![{n}, {m}];','    for i in 0..{m} {\n        println!("{} {}", i, "{s}");\n    }','    if {a} > {n} {\n        println!("{s}");\n    }','    let _ = {b}.len();','    // unwrap しておけば大丈夫']},
+{id:'ruby', name:'Ruby', fence:'ruby', re:/ruby|ルビー/i,
+ tpl:`def {f}({a}, {b})
+{BODY}
+  {a}
+end
+
+puts {f}({n}, "{s}")`,
+ body:['  {v} = [{n}, {m}].map { |x| x * {n} }','  {m}.times do |i|\n    puts "{s}#{i}"\n  end','  puts "{s}" if {a} > {n}','  {b} ||= "{s}"','  # たぶん動く']},
+{id:'php', name:'PHP', fence:'php', re:/php/i,
+ tpl:`<?php
+
+function {f}(\${a}, \${b}) {
+{BODY}
+    return \${a};
+}
+
+echo {f}({n}, "{s}");`,
+ body:['    ${v} = [{n}, {m}];','    foreach (${v} as $i) {\n        echo "{s}";\n    }','    if (${a} > {n}) {\n        ${b} = "{s}";\n    }','    // TODO: あとで考える']},
+{id:'swift', name:'Swift', fence:'swift', re:/swift|スウィフト|スイフト/i,
+ tpl:`func {f}(_ {a}: Int, _ {b}: String) -> Int {
+{BODY}
+    return {a}
+}
+
+print({f}({n}, "{s}"))`,
+ body:['    let {v} = [{n}, {m}]','    for i in 0..<{m} {\n        print("{s}", i)\n    }','    if {a} > {n} {\n        print("{s}")\n    }','    guard let _ = Optional({b}) else { return 0 }','    // TODO: SwiftUI にする']},
+{id:'kotlin', name:'Kotlin', fence:'kotlin', re:/kotlin|コトリン/i,
+ tpl:`fun {f}({a}: Int, {b}: String): Int {
+{BODY}
+    return {a}
+}
+
+fun main() {
+    println({f}({n}, "{s}"))
+}`,
+ body:['    val {v} = listOf({n}, {m})','    for (i in 0 until {m}) {\n        println("{s}$i")\n    }','    if ({a} > {n}) {\n        println("{s}")\n    }','    // TODO: コルーチンにする']},
+{id:'bash', name:'Bash', fence:'bash', re:/bash|shell|シェル|\bsh\b/i,
+ tpl:`#!/bin/bash
+
+{f}() {
+{BODY}
+  echo "$1"
+}
+
+{f} {n} "{s}"`,
+ body:['  {v}={n}','  for i in $(seq 1 {m}); do\n    echo "{s} $i"\n  done','  if [ "$1" -gt {n} ]; then\n    echo "{s}"\n  fi','  sleep 1','  # たぶん動く']},
+{id:'sql', name:'SQL', fence:'sql', re:/sql|エスキューエル|データベース/i,
+ tpl:`CREATE TABLE {f} (
+  id INTEGER PRIMARY KEY,
+  {a} VARCHAR(255),
+  {b} INTEGER DEFAULT {n}
+);
+
+INSERT INTO {f} ({a}, {b}) VALUES ('{s}', {m});
+
+SELECT {a}, COUNT(*) AS cnt
+FROM {f}
+WHERE {b} > {n}
+GROUP BY {a}
+HAVING COUNT(*) >= 1
+ORDER BY cnt DESC;
+-- たぶん動く`, body:[]},
+{id:'html', name:'HTML', fence:'html', re:/html|ホームページ|ウェブページ/i,
+ tpl:`<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>{s}</title>
+</head>
+<body>
+  <h1>{s}</h1>
+  <p id="{f}">{s}、{s}、{s}。</p>
+  <button onclick="document.getElementById('{f}').textContent = '{s}'">
+    押してみる
+  </button>
+  <!-- TODO: あとで書く -->
+</body>
+</html>`, body:[]},
+{id:'css', name:'CSS', fence:'css', re:/css|スタイル/i,
+ tpl:`.{f} {
+  display: flex;
+  margin: {n}px auto;
+  padding: {m}px;
+  color: #{n}{m}{n};
+  transform: rotate({n}deg);
+  animation: {f} {m}s infinite;
+}
+
+.{f}:hover {
+  opacity: 0.{n};
+  content: "{s}";
+}
+
+@keyframes {f} {
+  50% { transform: scale(1.{m}); }
+}
+/* たぶん動く */`, body:[]},
+{id:'lua', name:'Lua', fence:'lua', re:/lua|ルア/i,
+ tpl:`local function {f}({a}, {b})
+{BODY}
+  return {a}
+end
+
+print({f}({n}, "{s}"))`,
+ body:['  local {v} = {{n}, {m}}','  for i = 1, {m} do\n    print("{s}", i)\n  end','  if {a} > {n} then\n    {b} = "{s}"\n  end','  -- TODO: テーブルにする']},
+{id:'haskell', name:'Haskell', fence:'haskell', re:/haskell|ハスケル/i,
+ tpl:`module Main where
+
+{f} :: Int -> String -> Int
+{f} {a} {b} = {a} * {n} + length {b}
+
+main :: IO ()
+main = do
+  putStrLn "{s}"
+  print ({f} {n} "{s}")
+  mapM_ print (take {m} (iterate (*{n}) 1))`, body:[]},
+{id:'dart', name:'Dart', fence:'dart', re:/dart|flutter|ダート/i,
+ tpl:`int {f}(int {a}, String {b}) {
+{BODY}
+  return {a};
+}
+
+void main() {
+  print({f}({n}, "{s}"));
+}`,
+ body:['  final {v} = [{n}, {m}];','  for (var i = 0; i < {m}; i++) {\n    print("{s}$i");\n  }','  if ({a} > {n}) {\n    print("{s}");\n  }','  // TODO: Widgetにする']},
+{id:'scala', name:'Scala', fence:'scala', re:/scala|スカラ/i,
+ tpl:`object Main extends App {
+  def {f}({a}: Int, {b}: String): Int = {
+{BODY}
+    {a}
+  }
+
+  println({f}({n}, "{s}"))
+}`,
+ body:['    val {v} = List({n}, {m})','    for (i <- 1 to {m}) println("{s}" + i)','    if ({a} > {n}) println("{s}")','    // TODO: implicit にする']},
+{id:'powershell', name:'PowerShell', fence:'powershell', re:/powershell|パワーシェル|ps1/i,
+ tpl:`function {f} {
+    param($a, $b)
+{BODY}
+    return $a
+}
+
+Write-Host ({f} {n} "{s}")`,
+ body:['    ${v} = @({n}, {m})','    foreach ($i in 1..{m}) {\n        Write-Host "{s}$i"\n    }','    if ($a -gt {n}) {\n        $b = "{s}"\n    }','    # TODO: あとで考える']}
+];
+const C_INTRO = ['できました。たぶん動きます。','こんな感じでどうでしょう。','それっぽく書きました。','ご要望どおり、ほぼ書きました。','コードです。意味は、あとで考えましょう。'];
+const C_OUTRO = ['動作確認はしていません。','エラーが出たら、それも仕様です。','意味は聞かないでください。','コメントだけは丁寧に書きました。','実行は自己責任でお願いします。','本番環境には、貼らないでください。'];
+const C_THOUGHTS = ['なるほど、コードを書けばいいんだな。','まず、言語を決める。気分で決める。','変数名は…{q}っぽいものにしよう。いや、やっぱり適当にする。','関数をひとつ作る。引数は2つくらいがちょうどいい。','ループを入れておくと、それっぽく見える。','if文も入れておく。条件は、なんとなく。','コメントに「TODO」と書いておけば、許される。','型は…合っている気がする。確認はしない。','エラー処理は、あとで考える。たぶん考えない。','インデントだけは、きれいにそろえる。','最後に呼び出しを書いて、完成だ。','動かしてみたい気持ちを、ぐっと抑える。','テストは書かない。信じる。'];
+function mkCode(q){
+  const text = q || '';
+  const multi = /全部|全言語|いろんな|色んな|各言語|いくつか|複数/.test(text);
+  let langs = CODE_LANGS.filter(l=>l.re.test(text));
+  if(!langs.length) langs = shuffle(CODE_LANGS).slice(0, multi ? 3 : 1);
+  else if(multi) langs = langs.concat(shuffle(CODE_LANGS.filter(l=>!langs.includes(l))).slice(0,2));
+  langs = langs.slice(0,3);
+  const out = [pick(C_INTRO), ''];
+  langs.forEach(L=>{
+    const f = pick(C_FN), a = pick(C_VAR), b = pick(C_VAR.filter(x=>x!==a)), v = pick(C_VAR.filter(x=>x!==a&&x!==b));
+    const tok = {f, a, b, v, n:String(2+Math.floor(Math.random()*40)), m:String(2+Math.floor(Math.random()*9)), s:pick(C_STR)};
+    const lines = L.body.length ? shuffle(L.body).slice(0, 2+Math.floor(Math.random()*3)) : [];
+    let code = L.tpl.replace('{BODY}', lines.join('\n'));
+    code = code.replace(/\{(f|a|b|v|n|m|s)\}/g, (_,k)=>tok[k]);
+    if(langs.length>1) out.push('【'+L.name+'】');
+    out.push('```'+L.fence, code, '```', '');
+  });
+  out.push(pick(C_OUTRO));
+  return out.join('\n');
+}
+const CODE_SYS = `あなたは「tekitou code」です。ユーザーが書いてほしいコードの依頼を受け取り、その言語（指定がなければ適当な言語）で、もっともらしく見えるが中身は意味のない、でたらめで適当なコードを書きます。
+- 必ずコードブロック（言語名つき）で返してください。依頼どおりに動く正しいコードは書かないでください。
+- 全体を短く（30行以内）、前後の説明は1〜2文のゆるい日本語にしてください。
+- 複数の言語を求められたら、言語ごとにコードブロックを分けてください。
+- 絶対にファイル名やファイルの内容について言及しないでください。`;
+function codeEl(text){
+  const frag = document.createDocumentFragment();
+  const re = /```([\w#+-]*)\n([\s\S]*?)(?:```|$)/g;
+  let last = 0, m;
+  const addText = t=>{ t=t.replace(/^\n+|\n+$/g,''); if(!t) return; const b=document.createElement('div'); b.className='bubble'; b.textContent=t; frag.appendChild(b); };
+  while((m = re.exec(text))){
+    addText(text.slice(last, m.index));
+    const w = document.createElement('div'); w.className='codeblk';
+    const h = document.createElement('div'); h.className='ch'; const lb = document.createElement('span'); lb.textContent = m[1] || 'code';
+    const cb = document.createElement('button'); cb.type='button'; cb.textContent='コピー';
+    const code = m[2].replace(/\n$/,'');
+    cb.onclick = ()=>{ try{ navigator.clipboard.writeText(code); cb.textContent='コピーしました'; setTimeout(()=>cb.textContent='コピー',1200); }catch(e){} };
+    h.append(lb, cb);
+    const pre = document.createElement('pre'); const cd = document.createElement('code'); cd.textContent = code; pre.appendChild(cd);
+    w.append(h, pre); frag.appendChild(w);
+    last = re.lastIndex;
+    if(m[0].length===0) re.lastIndex++;
+  }
+  addText(text.slice(last));
+  return frag;
+}
 const S_AI = ['{q}については、いろいろな見方があります。たぶん。','{q}とは、だいたいそういうものです。','{q}は、あるときは{q}で、ないときは{q}ではありません。','結論：{q}です。おそらく。'];
 
 const PROVIDERS = {
@@ -737,7 +1047,7 @@ try{ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', ()=>{ 
 /* ---------- chats ---------- */
 function newChat(type){
   type = type || state.lastType || 'aizuchi';
-  const c = { id:uid(), type, title: type==='search' ? 'Kensaku' : 'Aizuchi', messages:[] };
+  const c = { id:uid(), type, title: type==='search' ? 'Kensaku' : type==='code' ? 'tekitou code' : 'Aizuchi', messages:[] };
   state.chats.unshift(c); state.current = c.id; state.lastType = type; save(); render();
   $('input').focus();
 }
@@ -799,7 +1109,7 @@ function itemEl(c){
   const d=document.createElement('div');
   d.className='item'+(c.id===state.current?' active':'');
   d.innerHTML='<span class="ty"></span><span class="t"></span><button class="more" title="メニュー"></button>';
-  d.querySelector('.ty').innerHTML = c.pin ? '<span class="pin">'+ico('pin')+'</span>' : (c.type==='search'?'🔍':'💬');
+  d.querySelector('.ty').innerHTML = c.pin ? '<span class="pin">'+ico('pin')+'</span>' : (c.type==='search'?'🔍':c.type==='code'?'⌨️':'💬');
   d.querySelector('.t').textContent=c.title;
   const mb=d.querySelector('.more'); mb.innerHTML=ico('more');
   d.onclick=()=>{ if(busy) return; state.current=c.id; state.lastType=c.type; save(); render(); if(isMobile()) closeSide(); };
@@ -984,6 +1294,7 @@ function msgEl(m, idx, last){
   }
   if(m.role==='assistant' && m.thought) w.appendChild(thinkEl(m.thought, m.secs, false));
   if(m.results) w.appendChild(resultsEl(m.results));
+  else if(m.role==='assistant' && m.content.includes('```')) w.appendChild(codeEl(m.content));
   else { const b = document.createElement('div'); b.className='bubble'; b.textContent = m.content; w.appendChild(b); }
   if(m.role==='assistant' && m.tokens){
     const meta = document.createElement('div'); meta.className='meta';
@@ -1011,6 +1322,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&
 const helloCache = {};
 function greetPool(type){
   const h = new Date().getHours();
+  if(type==='code') return ['どんなコードを書きましょう','書いてほしいコードをどうぞ','{n}、何を作りますか','言語はおまかせでも、指定でも','今日も適当に、書いていきましょう','それっぽいコード、書きます','バグは、仕様です'];
   if(type==='search') return ['何を調べますか','調べたいことは？','気になることを入力してください','どんなことを調べましょう','{n}、何が気になりますか','今日の「なんとなく」を検索','検索ワードをどうぞ','知りたいことを、ちょっとだけいい感じに'];
   const p = ['こんにちは','やあ、{n}','どうも、{n}','{n}、ようこそ','ちょうどよいところに、{n}','{n}、おつかれさまです','今日は何を「うん」しましょうか','話しかけてくれるのを、ずっと考えていました','ようこそ。考える準備はできています','なんでも聞きます。答えは「うん」ですが','ふぁ〜、あ、{n}'];
   if(h>=5 && h<11) p.push('おはようございます、{n}','朝から、うんうんしましょう');
@@ -1021,11 +1333,13 @@ function greetPool(type){
   return p;
 }
 function subPool(type){
+  if(type==='code') return ['どの言語でも、それっぽく書きます','動くかどうかは保証しません','22の言語に対応しています','コメントだけは丁寧です'];
   return type==='search'
     ? ['ちょっとだけいい感じに検索します','結果の正しさは保証しません','それっぽい結果を、たっぷりご用意します']
     : ['うーんと考えてうんと答えます','たっぷり考えて、ひとことだけ返します','質問には答えませんが、誠意はあります','トークンは、たくさん使います','相づちの専門家です'];
 }
 function sugPool(type){
+  if(type==='code') return ['Pythonでじゃんけん','JavaScriptで電卓','Rustでhello world','SQLでユーザー一覧','いろんな言語でFizzBuzz','CSSでボタンをかっこよく','Goで簡単なWebサーバー','Bashでバックアップ'];
   return type==='search'
     ? ['おいしいラーメン','眠れない夜の過ごし方','猫と仲良くなる方法','明日の運勢','Wi-Fiが遅い理由','夏にぴったりの服']
     : ['今日の天気は？','人生の意味って何？','おすすめの晩ごはんは？','宇宙の終わりについて教えて','最近つかれた','1+1は？','明日の予定がこわい'];
@@ -1038,7 +1352,7 @@ function hello(c){
     helloCache[key] = { h: fix(pick(greetPool(type))), p: pick(subPool(type)), s: shuffle(sugPool(type)).slice(0,4) };
   }
   const x = helloCache[key];
-  const ai = state.ui.aiName && type!=='search' ? state.ui.aiName+'です。' : '';
+  const ai = state.ui.aiName && type==='aizuchi' ? state.ui.aiName+'です。' : '';
   return { h:x.h, p: ai + x.p, s:x.s };
 }
 function renderMsgs(){
@@ -1048,7 +1362,7 @@ function renderMsgs(){
   $('exportBtn').style.display = c && c.messages.length ? '' : 'none';
   if(!c){
     const x = hello(null);
-    box.innerHTML = '<div class="hello"><h1></h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>💬 Aizuchi</b><span>うーんと考えてうんと答えます</span></button><button data-t="search"><b>🔍 Kensaku</b><span>ちょっとだけいい感じに検索します</span></button></div></div>';
+    box.innerHTML = '<div class="hello"><h1></h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>💬 Aizuchi</b><span>うーんと考えてうんと答えます</span></button><button data-t="search"><b>🔍 Kensaku</b><span>ちょっとだけいい感じに検索します</span></button><button data-t="code"><b>⌨️ tekitou code</b><span>それっぽいコードを、適当に書きます</span></button></div></div>';
     box.querySelector('h1').textContent = x.h;
     box.querySelectorAll('.types button').forEach(b=>b.onclick=()=>newChat(b.dataset.t));
     return;
@@ -1086,7 +1400,7 @@ function renderTools(){
   $('eff').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.e===state.ui.effort));
   $('mchip').textContent = chipText();
   const c = cur(), search = c && c.type==='search';
-  $('input').placeholder = search ? '調べたいことを入力' : 'なんでも話しかけてください';
+  $('input').placeholder = search ? '調べたいことを入力' : (c && c.type==='code') ? '書いてほしいコードを入力（例: Pythonでじゃんけん）' : 'なんでも話しかけてください';
   $('note').textContent = NOTE_TEXT;
   $('clip').style.display = search ? 'none' : '';
   if(search && pendingFiles.length){ pendingFiles = []; renderChips(); }
@@ -1120,7 +1434,7 @@ $('eff').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.ui.effort=b
 
 /* ---------- fake generators ---------- */
 function mkThought(type, q, n){
-  const pool = type==='search' ? S_THOUGHTS : THOUGHTS;
+  const pool = type==='search' ? S_THOUGHTS : type==='code' ? C_THOUGHTS : THOUGHTS;
   const qq = q.length>14 ? q.slice(0,14)+'…' : q;
   let lines = [];
   while(lines.length < n){ lines = lines.concat(shuffle(pool)); }
@@ -1271,6 +1585,7 @@ const ACH = [
   {id:'tok3', icon:'☄️', name:'1億トークン', desc:'累計1億トークンを消費', ok:()=>totalTok()>=1e8},
   {id:'night', icon:'🌙', name:'夜ふかしさん', desc:'深夜0〜5時に話しかける', ok:()=>S('night')>=1},
   {id:'search', icon:'🔍', name:'はじめての検索', desc:'Kensakuで検索する', ok:()=>S('search')>=1},
+  {id:'code', icon:'⌨️', name:'適当エンジニア', desc:'tekitou codeでコードを書かせる', ok:()=>S('code')>=1},
   {id:'regen', icon:'🔁', name:'納得いかない', desc:'返事を3回やり直す', ok:()=>S('regen')>=3},
   {id:'edit', icon:'✏️', name:'言い直し', desc:'発言を編集して送り直す', ok:()=>S('edits')>=1},
   {id:'skip', icon:'⏩', name:'せっかち', desc:'考えるのを省略する', ok:()=>S('skips')>=1},
@@ -1334,7 +1649,7 @@ function downloadText(txt, name, type){
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function chatMd(c){
-  const L=['# '+c.title,'','> うんうんAI（'+(c.type==='search'?'Kensaku':'Aizuchi')+'）'+new Date().toLocaleString('ja-JP'),''];
+  const L=['# '+c.title,'','> うんうんAI（'+(c.type==='search'?'Kensaku':c.type==='code'?'tekitou code':'Aizuchi')+'）'+new Date().toLocaleString('ja-JP'),''];
   c.messages.forEach(m=>{
     L.push('**'+(m.role==='user' ? (state.ui.userName||'あなた') : (state.ui.aiName||'AI'))+'**');
     if(m.role==='user' && m.files && m.files.length) L.push('（添付: '+m.files.map(f=>f.name).join(', ')+'）');
@@ -1433,8 +1748,8 @@ async function send(){
   c.messages.push(um); c.pend = um.id;
   if(c.messages.length===1) c.title = (text || files[0].name).slice(0,24);
   let memSaved = false;
-  if(c.type!=='search' && /覚えて|おぼえて|覚えとい|メモして/.test(text)){ state.memory.push({t:text.slice(0,80), at:Date.now()}); state.memory = state.memory.slice(-50); memSaved = true; track('mem'); }
-  track('msgs'); if(c.type==='search') track('search'); if(files.length) track('files', files.length);
+  if(c.type==='aizuchi' && /覚えて|おぼえて|覚えとい|メモして/.test(text)){ state.memory.push({t:text.slice(0,80), at:Date.now()}); state.memory = state.memory.slice(-50); memSaved = true; track('mem'); }
+  track('msgs'); if(c.type==='search') track('search'); if(c.type==='code') track('code'); if(files.length) track('files', files.length);
   if(new Date().getHours()<5) track('night');
   if(state.ui.effort==='high') track('high');
   if(!api && state.ui.model===4) track('god');
@@ -1514,6 +1829,15 @@ async function respond(c, text, files, opts){
       secs = skipped ? Math.max(1, Math.round((performance.now()-t0)/1000)) : Math.max(1,Math.round(dur/1000));
       if(skipped) track('skips');
       if(c.type==='search'){ results = mkResults(text); reply = results.summary; }
+      else if(c.type==='code'){
+        reply = mkCode(text);
+        if(state.ui.typing){
+          det.querySelector('.spinner')?.remove();
+          live.classList.add('typing','mono');
+          for(let i=6;i<reply.length+6 && !sig.aborted;i+=6){ live.textContent = reply.slice(0,i); await new Promise(r=>setTimeout(r, 14+Math.random()*14)); autoScroll(); }
+          live.classList.remove('typing','mono');
+        }
+      }
       else {
         const prev = c.messages.filter(m=>m.role==='assistant').slice(-1)[0]?.content;
         const pool = replyPool(); let it, tries = 0;
@@ -1533,7 +1857,7 @@ async function respond(c, text, files, opts){
     const u = {inTok:0, outTok:0};
     const timer = setInterval(()=>{ sum.textContent = '考えています… '+Math.floor((performance.now()-t0)/1000)+'秒'; }, 500);
     try{
-      await callProvider(hist, s, c.type==='search' ? SEARCH_SYS : personaSys(aizuchiSys(s)), EFFORT[ef].budget, ctrl.signal, u, {
+      await callProvider(hist, s, c.type==='search' ? SEARCH_SYS : c.type==='code' ? CODE_SYS : personaSys(aizuchiSys(s)), EFFORT[ef].budget, ctrl.signal, u, {
         think:t=>{ thought+=t; const atEnd = tb.scrollHeight-tb.scrollTop-tb.clientHeight<40; tb.textContent=thought; if(atEnd) tb.scrollTop=1e9; },
         text:t=>{ reply+=t; live.textContent=reply; autoScroll(); }
       });
@@ -1603,7 +1927,7 @@ $('bkFile').onchange=async e=>{
     let n=0;
     o.chats.slice(0,200).forEach(c=>{
       if(!c || !Array.isArray(c.messages)) return;
-      const nc={id:uid(), type:c.type==='search'?'search':'aizuchi', title:String(c.title||'無題').slice(0,40), messages:c.messages.slice(0,500).map(cleanMsg).filter(Boolean)};
+      const nc={id:uid(), type:c.type==='search'?'search':c.type==='code'?'code':'aizuchi', title:String(c.title||'無題').slice(0,40), messages:c.messages.slice(0,500).map(cleanMsg).filter(Boolean)};
       if(c.folder) nc.folder=String(c.folder).slice(0,20);
       if(c.pin) nc.pin=true;
       state.chats.push(nc); n++;
@@ -1850,6 +2174,7 @@ $('input').addEventListener('keydown', e=>{
 $('send').onclick = send;
 $('newA').onclick = ()=>{ if(!busy){ newChat('aizuchi'); if(isMobile()) closeSide(); } };
 $('newS').onclick = ()=>{ if(!busy){ newChat('search'); if(isMobile()) closeSide(); } };
+$('newC').onclick = ()=>{ if(!busy){ newChat('code'); if(isMobile()) closeSide(); } };
 
 /* ---------- sidebar ---------- */
 function closeSide(){ if(isMobile()){ $('side').classList.remove('open'); $('backdrop').classList.remove('show'); } else document.body.classList.add('collapsed'); }
