@@ -114,7 +114,7 @@
   #composer:focus-within{border-color:var(--sub)}
   .crow{display:flex;align-items:flex-end;gap:8px}
   #input{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.5;max-height:200px;background:transparent;padding:6px 0}
-  #send{min-width:44px;height:36px;padding:0 12px;border-radius:18px;border:0;background:var(--accent);color:#fff;font-size:14px;font-weight:600;flex-shrink:0}
+  #send{width:36px;height:36px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:18px;flex-shrink:0}
   #send:hover{background:var(--accent-d)}
   #send.stop{background:#666}
   .tools{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
@@ -179,7 +179,7 @@
     <div id="composer">
       <div class="crow">
         <textarea id="input" rows="1" placeholder="なんでも話しかけてください"></textarea>
-        <button id="send" title="送信">うん</button>
+        <button id="send" title="送信">↑</button>
       </div>
       <div class="tools">
         <select id="mSel" title="モデル"></select>
@@ -681,7 +681,7 @@ async function send(){
 function setBusy(b){
   busy = b;
   const btn = $('send');
-  btn.textContent = b ? '■' : 'うん';
+  btn.textContent = b ? '■' : '↑';
   btn.classList.toggle('stop', b);
   btn.title = b ? '停止' : '送信';
 }
