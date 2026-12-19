@@ -889,7 +889,7 @@ function renderMsgs(){
   }
   const n = c.messages.length;
   c.messages.forEach((m,i)=>box.appendChild(msgEl(m, i, i===n-1)));
-  $('scroll').scrollTop = 1e9;
+  $('scroll').scrollTop = 1e9; stick = true;
 }
 function renderTools(){
   const api = state.settings.mode==='api';
@@ -1127,10 +1127,30 @@ $('title').onclick=()=>{ const c=cur(); if(c && !busy) renameChat(c.id); };
 $('title').title='クリックで名前を変更';
 $('q').oninput=renderList;
 $('toBottom').innerHTML = ico('bottom');
-$('toBottom').onclick=()=>{ $('scroll').scrollTo({top:1e9, behavior:'smooth'}); };
-let stick = true;   // 下まで読んでいるときだけ自動で追いかける（上に戻って読んでいるときは邪魔しない）
-function autoScroll(){ if(stick) $('scroll').scrollTop = 1e9; }
-$('scroll').addEventListener('scroll', ()=>{ const s=$('scroll'), d=s.scrollHeight-s.scrollTop-s.clientHeight; stick = d<80; $('toBottom').classList.toggle('show', d>240); }, {passive:true});
+$('toBottom').onclick=()=>{ stick = true; $('scroll').scrollTo({top:1e9, behavior:'smooth'}); };
+// 自動追従: 上方向の操作をした瞬間にオフ。ユーザーが一番下まで戻したらオン
+let stick = true, lastTop = 0, lastUser = 0, btmShown = false, rafS = 0;
+const scEl = $('scroll');
+const stickOff = ()=>{ stick = false; lastUser = performance.now(); };
+const userTouch = ()=>{ lastUser = performance.now(); };
+function autoScroll(){ if(stick) scEl.scrollTop = scEl.scrollHeight; }
+scEl.addEventListener('wheel', e=>{ if(e.deltaY<0) stickOff(); else userTouch(); }, {passive:true});
+let touchY = null;
+scEl.addEventListener('touchstart', e=>{ touchY = e.touches[0].clientY; }, {passive:true});
+scEl.addEventListener('touchmove', e=>{ const y=e.touches[0].clientY; if(touchY!==null && y>touchY+1) stickOff(); else userTouch(); touchY=y; }, {passive:true});
+scEl.addEventListener('mousedown', e=>{ if(e.target===scEl && e.offsetX>scEl.clientWidth) stickOff(); }, {passive:true});   // スクロールバーをつかんだとき
+document.addEventListener('keydown', e=>{ if(['ArrowUp','PageUp','Home'].includes(e.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')) stickOff(); });
+scEl.addEventListener('scroll', ()=>{
+  const top = scEl.scrollTop;
+  if(top < lastTop-1) stick = false;                       // 上に動いたら追従オフ
+  lastTop = top;
+  if(!rafS) rafS = requestAnimationFrame(()=>{
+    rafS = 0;
+    const d = scEl.scrollHeight - scEl.scrollTop - scEl.clientHeight;
+    if(d <= 2) stick = true;                                // 一番下に着いたら追従オン
+    const show = d > 240; if(show !== btmShown){ btmShown = show; $('toBottom').classList.toggle('show', show); }
+  });
+}, {passive:true});
 
 function apiReady(){
   const s=state.settings, P=PROVIDERS[s.provider]||PROVIDERS.anthropic;
@@ -1238,6 +1258,7 @@ async function respond(c, text, files, opts){
     let lastE = 0, lastCut = 0, lastLabel = '';
     while(!sig.aborted && !skipped){
       const p = Math.min(1,(performance.now()-t0)/dur);
+      if(p<1 && performance.now()-lastUser<160){ await new Promise(r=>setTimeout(r,60)); continue; }   // スクロール中は描画を一休み
       const e = 1-Math.pow(1-p,1.4);
       lastE = e;
       const cut = Math.floor(full.length*e);
@@ -1292,7 +1313,7 @@ async function respond(c, text, files, opts){
   checkAch(); save(); setBusy(false); ctrl=null;
   const keepTop = $('scroll').scrollTop, wasStick = stick;
   render();
-  if(!wasStick) $('scroll').scrollTop = keepTop;
+  if(!wasStick){ $('scroll').scrollTop = keepTop; stick = false; }
   if(err){
     const e = document.createElement('div'); e.className='msg'; e.innerHTML='<div class="err"></div>';
     e.firstChild.textContent = err; $('msgs').appendChild(e);
