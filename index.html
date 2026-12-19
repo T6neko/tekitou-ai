@@ -66,8 +66,8 @@
   /* main */
   #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
   header{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px 0 18px}
-  #menu,#theme{border:0;background:none;font-size:19px;border-radius:8px;padding:4px 8px}
-  #menu:hover,#theme:hover{background:var(--hover)}
+  #menu{border:0;background:none;font-size:19px;border-radius:8px;padding:4px 8px}
+  #menu:hover{background:var(--hover)}
   #title{flex:1;font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #scroll{flex:1;overflow-y:auto;padding:12px 20px 24px}
   .col{max-width:760px;margin:0 auto}
@@ -153,7 +153,8 @@
   #mic.on{background:#e5484d;border-color:#e5484d;color:#fff;animation:pulse 1.2s infinite}
   #mic.on:hover{color:#fff}
   @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(229,72,77,.25)}}
-  .auto{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:5px;cursor:pointer}
+  .dlg label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;margin-top:14px;cursor:pointer}
+  .dlg label.chk input{width:16px;height:16px;accent-color:var(--accent)}
   .plug{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
   .plug .pi{flex:1;min-width:0}
   .plug .pn{font-weight:600;font-size:14px}
@@ -207,7 +208,6 @@
   <header>
     <button id="menu" title="メニュー">☰</button>
     <div id="title"></div>
-    <button id="theme" title="ブラック / ホワイト"></button>
   </header>
   <div id="scroll"><div class="col" id="msgs"></div></div>
   <div id="composerWrap">
@@ -224,7 +224,6 @@
         <div class="seg" id="eff">
           <button data-e="low">Low</button><button data-e="medium">Medium</button><button data-e="high">High</button>
         </div>
-        <label class="auto" id="autoWrap" style="display:none"><input type="checkbox" id="autoSend"> 音声は話し終わったら自動で送信</label>
       </div>
     </div>
     <div class="note" id="note"></div>
@@ -258,6 +257,16 @@
 <dialog id="dlg">
   <div class="dlg">
     <h2>設定</h2>
+    <label>画面の色</label>
+    <select id="sTheme">
+      <option value="system">システム（端末の設定に合わせる）</option>
+      <option value="light">ホワイト</option>
+      <option value="dark">ブラック</option>
+    </select>
+    <div id="voiceRow" style="display:none">
+      <label class="chk"><input type="checkbox" id="autoSend"> 音声は話し終わったら自動で送信</label>
+      <div class="hint">入力欄のマイクで話し終えると、自動で送信します。オフのときは、文字として入るだけです。</div>
+    </div>
     <label>モード</label>
     <select id="sMode">
       <option value="fake">ネタモード（APIなし・演出だけ）</option>
@@ -416,7 +425,7 @@ const PROVIDERS = {
 const DEFAULTS = { mode:'fake', provider:'anthropic', keys:{}, models:{}, baseUrl:'', sys:DEFAULT_SYS };
 const KEY = 'aizuchi.v1';
 const $ = id => document.getElementById(id);
-const freshState = () => ({ chats:[], current:null, settings:{...DEFAULTS, keys:{}, models:{}}, total:0, fakeTotal:0, ui:{model:1, effort:'medium', theme:null, autoSend:false}, lastType:'aizuchi', plugins:{enabled:{std:true}, my:'', user:[]} });
+const freshState = () => ({ chats:[], current:null, settings:{...DEFAULTS, keys:{}, models:{}}, total:0, fakeTotal:0, ui:{model:1, effort:'medium', theme:'system', autoSend:false}, lastType:'aizuchi', plugins:{enabled:{std:true}, my:'', user:[]} });
 
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)) } catch(e){}
@@ -449,16 +458,11 @@ const isMobile = ()=>matchMedia('(max-width:760px)').matches;
 
 /* ---------- theme ---------- */
 function applyTheme(){
-  let t = state.ui.theme;
-  if(!t) t = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
-  document.documentElement.dataset.theme = t;
-  $('theme').textContent = t==='dark' ? '☀' : '☾';
-  $('theme').title = t==='dark' ? 'ホワイトモードにする' : 'ブラックモードにする';
+  const t = state.ui.theme || 'system';
+  const dark = t==='dark' || (t==='system' && matchMedia('(prefers-color-scheme:dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 }
-$('theme').onclick = ()=>{
-  state.ui.theme = document.documentElement.dataset.theme==='dark' ? 'light' : 'dark';
-  save(); applyTheme();
-};
+try{ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', ()=>{ if((state.ui.theme||'system')==='system') applyTheme(); }); }catch(e){}
 
 /* ---------- chats ---------- */
 function newChat(type){
@@ -985,7 +989,7 @@ function toggleMic(){
   try{ rec.start() }catch(e){ flash('音声入力を開始できませんでした。'); }
 }
 if(SR){
-  $('mic').style.display = ''; $('autoWrap').style.display = '';
+  $('mic').style.display = ''; $('voiceRow').style.display = '';
   $('mic').onclick = toggleMic;
   $('autoSend').checked = !!state.ui.autoSend;
   $('autoSend').onchange = e=>{ state.ui.autoSend = e.target.checked; save(); };
@@ -1034,11 +1038,14 @@ function toggleApi(){ $('apiBox').style.display = $('sMode').value==='api' ? '' 
 function openSettings(){
   const s = state.settings;
   tmp = {keys:{...s.keys}, models:{...s.models}};
+  $('sTheme').value = state.ui.theme || 'system';
+  if($('autoSend')) $('autoSend').checked = !!state.ui.autoSend;
   $('sMode').value = s.mode; toggleApi();
   $('sProv').value = s.provider; shownProv = null; showProv();
   $('sBase').value = s.baseUrl||''; $('sSys').value = s.sys;
   dlg.showModal();
 }
+$('sTheme').onchange = e=>{ state.ui.theme = e.target.value; save(); applyTheme(); };
 $('sProv').onchange = ()=>{ stash(); showProv(); };
 $('sMode').onchange = toggleApi;
 $('openSettings').onclick = openSettings;
