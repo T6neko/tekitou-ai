@@ -1986,7 +1986,7 @@ async function respond(c, text, files, opts){
       if(!typing) return;
       const rem = tgt - shown;
       if(rem>0){
-        const step = Math.min(rem, Math.max(1, Math.round(rem*0.1)));
+        const step = Math.min(rem, Math.max(1, Math.min(6, Math.ceil(rem*0.06))));   // 1フレームに進む文字数には上限をつける（急に進まない）
         const atEnd = tb.scrollHeight-tb.scrollTop-tb.clientHeight<40;
         tn.appendData(full.slice(shown, shown+step)); shown += step;
         if(atEnd) tb.scrollTop = 1e9;
@@ -1996,11 +1996,11 @@ async function respond(c, text, files, opts){
     requestAnimationFrame(typer);
     while(!sig.aborted && !skipped){
       const p = Math.min(1,(performance.now()-t0)/dur);
-      if(p<1 && performance.now()-lastUser<160){ await new Promise(r=>setTimeout(r,60)); continue; }   // スクロール中は描画を一休み
       const e = 1-Math.pow(1-p,1.4);
       lastE = e;
       const cut = Math.floor(full.length*e);
-      if(cut>tgt) tgt = cut;
+      if(cut>tgt) tgt = cut;   // 進み具合は、スクロール中も止めずに更新する（あとでまとめて進まないように）
+      if(p<1 && performance.now()-lastUser<160){ await new Promise(r=>setTimeout(r,60)); continue; }   // スクロール中は、ラベル更新と追従だけ一休み
       const reading = files.length && p<0.55;
       const label = (reading ? 'ファイルを読み込んでいます… '+Math.floor(p/0.55*100)+'% · ' : '考えています… ')+Math.floor(target*e).toLocaleString()+' トークン · '+Math.floor((performance.now()-t0)/1000)+'秒';
       if(label!==lastLabel){ sum.textContent = label; lastLabel = label; }
