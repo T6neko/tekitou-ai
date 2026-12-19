@@ -128,6 +128,11 @@
   /* settings */
   dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(480px,92vw);max-height:90vh;background:var(--bg);color:var(--ink)}
   dialog::backdrop{background:rgba(0,0,0,.4)}
+  dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+  dialog .dlg{overflow-y:auto;min-height:0}
+  .xbtn{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--sub);font-size:16px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .xbtn:hover{background:var(--hover);color:var(--ink)}
+  .dlg h2{padding-right:40px}
   .dlg{padding:22px}
   .dlg h2{margin:0 0 14px;font-family:Georgia,"Hiragino Mincho ProN",serif;font-weight:400}
   .dlg label{display:block;font-size:13px;color:var(--sub);margin:14px 0 4px}
@@ -333,10 +338,10 @@
   <div class="hint" style="margin-top:12px">※ネタです。ここに入力した内容は、どこにも送信されません。</div>
 </div></div>
 
-<dialog id="sdlg"><div class="dlg"><h2>統計・実績</h2><div id="sBody"></div><div class="btns"><button class="pri" id="sClose">閉じる</button></div></div></dialog>
-<dialog id="ldlg"><div class="dlg"><h2>プラン</h2><div class="hint">どのプランでも、お支払いは発生しません。</div><div class="plans" id="lBody"></div><div class="btns"><button class="pri" id="lClose">閉じる</button></div></div></dialog>
+<dialog id="sdlg"><button class="xbtn" type="button" title="閉じる" aria-label="閉じる">✕</button><div class="dlg"><h2>統計・実績</h2><div id="sBody"></div></div></dialog>
+<dialog id="ldlg"><button class="xbtn" type="button" title="閉じる" aria-label="閉じる">✕</button><div class="dlg"><h2>プラン</h2><div class="hint">どのプランでも、お支払いは発生しません。</div><div class="plans" id="lBody"></div></div></dialog>
 
-<dialog id="pdlg">
+<dialog id="pdlg"><button class="xbtn" type="button" title="閉じる" aria-label="閉じる">✕</button>
   <div class="dlg">
     <h2>プラグイン</h2>
     <div class="hint">スイッチをオンにすると接続され、相づちの種類が増えます。複数つなぐと、全部の中からランダムに返します。すべて切ると、ふつうの相づちに戻ります。</div>
@@ -350,11 +355,10 @@
     <div class="hint">「書き出す」は、いま書いている内容をJSONファイルにします。「読み込む」はファイルの内容を入力欄に入れます（複数入りのファイルは、そのまま全部つなぎます）。ファイルの処理は、このブラウザの中だけで行います。</div>
     <input type="file" id="pFile" accept=".json,application/json" multiple hidden>
     <div class="pmsg" id="pMsg"></div>
-    <div class="btns"><button class="pri" id="pClose">閉じる</button></div>
   </div>
 </dialog>
 
-<dialog id="dlg">
+<dialog id="dlg"><button class="xbtn" type="button" title="閉じる" aria-label="閉じる">✕</button>
   <div class="dlg">
     <h2>設定</h2>
     <label>画面の色</label>
@@ -410,7 +414,6 @@
       <textarea id="sSys"></textarea>
     </div>
     <div class="btns">
-      <button id="cancel">閉じる</button>
       <button class="pri" id="save">保存</button>
     </div>
     <div class="danger">
@@ -1095,8 +1098,8 @@ function openPlan(){
     b.appendChild(d);
   });
 }
-$('openStats').onclick=openStats; $('sClose').onclick=()=>$('sdlg').close();
-$('openPlan').onclick=()=>{ openPlan(); $('ldlg').showModal(); }; $('lClose').onclick=()=>$('ldlg').close();
+$('openStats').onclick=openStats;
+$('openPlan').onclick=()=>{ openPlan(); $('ldlg').showModal(); };
 
 /* ---------- chat export / actions ---------- */
 function safeName(t){ return (String(t).replace(/[\\\/:*?"<>|\s]+/g,'_').slice(0,40) || 'chat'); }
@@ -1460,7 +1463,6 @@ function addUserPlugin(o){
   const box = $('plist'); box.scrollTop = box.scrollHeight;
 }
 $('openPlug').onclick = ()=>{ plugMsg(''); renderPlug(); pdlg.showModal(); };
-$('pClose').onclick = ()=>pdlg.close();
 $('pAdd').onclick = ()=>{
   try{
     const o = normPlugin({name:$('pName').value, replies:$('pReplies').value.split('\n')});
@@ -1617,7 +1619,6 @@ $('sTheme').onchange = e=>{ state.ui.theme = e.target.value; save(); applyTheme(
 $('sProv').onchange = ()=>{ stash(); showProv(); };
 $('sMode').onchange = toggleApi;
 $('openSettings').onclick = openSettings;
-$('cancel').onclick = ()=>dlg.close();
 $('save').onclick = ()=>{
   stash();
   Object.keys(tmp.models).forEach(k=>{ if(!tmp.models[k] || tmp.models[k]===PROVIDERS[k].model) delete tmp.models[k]; });
@@ -1633,6 +1634,7 @@ $('wipe').onclick = ()=>{
   applyTheme(); applyFont(); render(); updatePlugBtn(); if($('autoSend')) $('autoSend').checked = false; updateAcct();
 };
 
+document.querySelectorAll('dialog .xbtn').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 // 画面の外（暗い部分）を押すと閉じる。ドラッグして外で離した場合は閉じない
 document.querySelectorAll('dialog').forEach(dl=>{
   let down=false;
