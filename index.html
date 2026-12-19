@@ -39,7 +39,7 @@
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  @supports (height:100dvh){body{height:100dvh}}
+  @supports (height:100dvh){body{height:calc(100dvh / var(--fs,1))}}
   body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;display:flex;overflow:hidden}
   button,select{font:inherit;color:inherit;cursor:pointer}
   select,input,textarea{color:var(--ink)}
@@ -86,10 +86,10 @@
   .msg{margin:18px 0;display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:auto 90px}
   .msg:last-child{content-visibility:visible}
   .msg.user{align-items:flex-end}
-  .bubble{white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:calc(16px*var(--fs,1))}
+  .bubble{white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:16px}
   .msg.user .bubble{background:var(--user);padding:10px 16px;border-radius:18px;max-width:80%}
-  .msg.ai .bubble{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:calc(17px*var(--fs,1));padding:2px 0}
-  .meta{font-size:calc(12px*var(--fs,1));color:var(--sub);margin-top:6px}
+  .msg.ai .bubble{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;padding:2px 0}
+  .meta{font-size:12px;color:var(--sub);margin-top:6px}
   .meta .fire{color:var(--accent-d)}
   .err{color:#e5484d;font-size:14px;white-space:pre-wrap}
 
@@ -99,7 +99,7 @@
   details.think summary::-webkit-details-marker{display:none}
   details.think summary::after{content:"›";margin-left:auto;transition:transform .15s}
   details.think[open] summary::after{transform:rotate(90deg)}
-  details.think .tbody{padding:0 14px 12px;white-space:pre-wrap;line-height:1.75;max-height:220px;overflow-y:auto;border-top:1px solid var(--line);padding-top:10px;font-size:calc(13.5px*var(--fs,1))}
+  details.think .tbody{padding:0 14px 12px;white-space:pre-wrap;line-height:1.75;max-height:220px;overflow-y:auto;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
   details.think .tbody{contain:content;overscroll-behavior:contain}
   @keyframes blink{50%{opacity:0}}
   .tbody.live::after,.bubble.typing::after{content:'▍';color:var(--accent);margin-left:1px;animation:blink 1s steps(1) infinite}
@@ -123,7 +123,6 @@
   #composer:focus-within{border-color:var(--sub)}
   .crow{display:flex;align-items:flex-end;gap:8px}
   #input{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.5;max-height:200px;background:transparent;padding:6px 0}
-  #composer #input{font-size:calc(16px*var(--fs,1))}
   #send{width:36px;height:36px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:18px;flex-shrink:0}
   #send:hover{background:var(--accent-d)}
   #send.stop{background:#666}
@@ -329,7 +328,7 @@
     #composer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 12px;border-radius:20px}
     #composer .crow,#composer .tools{display:contents}
     #chips{order:0;width:100%;margin:0}
-    #input{order:1;flex:1 1 100%;font-size:calc(16px*var(--fs,1));padding:4px 2px;min-height:28px}
+    #input{order:1;flex:1 1 100%;font-size:16px;padding:4px 2px;min-height:28px}
     #clip{order:2}#mic{order:3}
     #mSel,#eff{display:none}
     #mchip{display:inline-flex;order:4;flex:1 1 0;min-width:0;justify-content:flex-end;align-items:center;gap:6px;height:36px;margin-left:auto;padding:0 12px;border:0;background:transparent;color:var(--sub);font-size:14px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1464,7 +1463,7 @@ async function respond(c, text, files, opts){
 }
 
 /* ---------- settings extras / memory / backup / login / keys ---------- */
-function applyFont(){ document.documentElement.style.setProperty('--fs', {s:.85,m:1,l:1.3}[state.ui.font]||1); }
+function applyFont(){ const f={s:.88,m:1,l:1.25}[state.ui.font]||1; document.documentElement.style.setProperty('--fs', f); document.documentElement.style.zoom = f===1 ? '' : f; }
 function renderMem(){
   const box=$('memList'); box.innerHTML='';
   if(!state.memory.length){ const d=document.createElement('div'); d.className='hint'; d.textContent='まだ何も覚えていません。'; box.appendChild(d); return; }
