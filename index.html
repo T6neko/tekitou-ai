@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>うんうんAI</title>
+<meta name="description" content="考えすぎて、ひとことだけ返すAI。何を言っても、たっぷり考えて「うん」と返す相づちチャットと、適当な結果を返す適当検索が使えます。">
+<meta name="theme-color" content="#c96442">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="うんうんAI">
+<meta property="og:title" content="うんうんAI - 考えすぎて、ひとことだけ返すAI">
+<meta property="og:description" content="何を言っても、たっぷり考えて「うん」と返します。適当検索や、ブラック／ホワイトモードも使えます。">
+<meta property="og:url" content="https://tekitou-ai.pages.dev/">
+<meta property="og:image" content="https://tekitou-ai.pages.dev/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="うんうんAI - 考えすぎて、ひとことだけ返すAI">
+<meta name="twitter:description" content="何を言っても、たっぷり考えて「うん」と返します。">
+<meta name="twitter:image" content="https://tekitou-ai.pages.dev/ogp.png">
+<style>
+  :root{
+    --bg:#faf9f5; --side:#f0eee6; --card:#ffffff; --ink:#1f1e1d; --sub:#73726c;
+    --line:#e3e0d5; --accent:#c96442; --accent-d:#b5563a; --user:#f0eee6;
+    --hover:#e8e5da; --active:#e3e0d3; --field:#ffffff; --soft:#f5f3ec;
+  }
+  :root[data-theme=dark]{
+    color-scheme:dark;
+    --bg:#262624; --side:#1f1e1d; --card:#30302e; --ink:#ece9e0; --sub:#a09e95;
+    --line:#40403c; --accent:#d97757; --accent-d:#e58a6c; --user:#3a3935;
+    --hover:#2c2b29; --active:#3a3935; --field:#1f1e1d; --soft:#2d2d2b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;display:flex;overflow:hidden}
+  button,select{font:inherit;color:inherit;cursor:pointer}
+  select,input,textarea{color:var(--ink)}
+
+  /* sidebar */
+  #side{width:268px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;transition:margin .2s,transform .2s}
+  body.collapsed #side{margin-left:-268px}
+  .brand{padding:18px 18px 8px;font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:21px;display:flex;align-items:center;gap:8px}
+  .brand #closeSide{margin-left:auto;border:0;background:none;color:var(--sub);font-size:16px;padding:4px 6px;border-radius:6px}
+  .brand #closeSide:hover{background:var(--active)}
+  .newRow{display:flex;gap:8px;margin:8px 12px}
+  .newRow button{flex:1;padding:9px 6px;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--accent-d);font-weight:500;font-size:13px}
+  .newRow button:hover{background:var(--hover)}
+  .label{font-size:12px;color:var(--sub);padding:12px 18px 4px}
+  #list{flex:1;overflow-y:auto;padding:0 8px}
+  .item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+  .item:hover{background:var(--hover)}
+  .item.active{background:var(--active)}
+  .item .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .x{opacity:0;border:0;background:none;color:var(--sub);padding:0 4px;font-size:16px}
+  .item:hover .x{opacity:1}
+  .item .x:hover{color:#e5484d}
+  .foot{border-top:1px solid var(--line);padding:12px 14px;font-size:13px;color:var(--sub)}
+  .foot .tot{display:flex;justify-content:space-between;margin-bottom:8px}
+  .foot b{color:var(--accent-d);font-variant-numeric:tabular-nums}
+  #openSettings{width:100%;padding:8px;border:1px solid var(--line);background:var(--card);border-radius:8px}
+  #backdrop{display:none}
+
+  /* main */
+  #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+  header{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px 0 18px}
+  #menu,#theme{border:0;background:none;font-size:19px;border-radius:8px;padding:4px 8px}
+  #menu:hover,#theme:hover{background:var(--hover)}
+  #title{flex:1;font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #scroll{flex:1;overflow-y:auto;padding:12px 20px 24px}
+  .col{max-width:760px;margin:0 auto}
+  .hello{text-align:center;margin-top:12vh}
+  .hello h1{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400;font-size:34px;margin:10px 0 6px}
+  .hello p{color:var(--sub);margin:0}
+  .types{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+  .types button{width:230px;text-align:left;padding:16px;border:1px solid var(--line);background:var(--card);border-radius:14px}
+  .types button:hover{border-color:var(--accent)}
+  .types b{display:block;margin-bottom:4px}
+  .types span{font-size:13px;color:var(--sub)}
+  .msg{margin:18px 0;display:flex;flex-direction:column}
+  .msg.user{align-items:flex-end}
+  .bubble{white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:16px}
+  .msg.user .bubble{background:var(--user);padding:10px 16px;border-radius:18px;max-width:80%}
+  .msg.ai .bubble{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;padding:2px 0}
+  .meta{font-size:12px;color:var(--sub);margin-top:6px}
+  .meta .fire{color:var(--accent-d)}
+  .err{color:#e5484d;font-size:14px;white-space:pre-wrap}
+
+  /* thinking */
+  details.think{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:13px;color:var(--sub);max-width:100%}
+  details.think summary{list-style:none;cursor:pointer;padding:8px 12px;display:flex;align-items:center;gap:8px;user-select:none}
+  details.think summary::-webkit-details-marker{display:none}
+  details.think summary::after{content:"›";margin-left:auto;transition:transform .15s}
+  details.think[open] summary::after{transform:rotate(90deg)}
+  details.think .tbody{padding:0 14px 12px;white-space:pre-wrap;line-height:1.75;max-height:220px;overflow-y:auto;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
+  .spinner{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;flex-shrink:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* search results */
+  .sres .cnt{font-size:12px;color:var(--sub);margin-bottom:10px}
+  .sres .ai{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.7}
+  .sres .ai small{display:block;color:var(--accent-d);margin-bottom:4px;font-size:12px}
+  .sres .r{margin-bottom:16px}
+  .sres .r .u{font-size:12px;color:var(--sub)}
+  .sres .r .h{font-size:17px;color:#4a7fd4;margin:2px 0}
+  :root[data-theme=dark] .sres .r .h{color:#8ab4f8}
+  .sres .r .s{font-size:14px;line-height:1.6}
+
+  /* composer */
+  #composerWrap{padding:0 20px 14px}
+  #composer{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:10px 12px 8px 18px}
+  #composer:focus-within{border-color:var(--sub)}
+  .crow{display:flex;align-items:flex-end;gap:8px}
+  #input{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.5;max-height:200px;background:transparent;padding:6px 0}
+  #send{width:36px;height:36px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:18px;flex-shrink:0}
+  #send:hover{background:var(--accent-d)}
+  #send.stop{background:#666}
+  .tools{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .tools select{border:1px solid var(--line);background:var(--field);border-radius:8px;padding:4px 8px;font-size:13px;max-width:200px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:var(--field);padding:4px 10px;font-size:13px;color:var(--sub)}
+  .seg button.on{background:var(--accent);color:#fff}
+  .note{max-width:760px;margin:8px auto 0;text-align:center;font-size:12px;color:var(--sub)}
+
+  /* settings */
+  dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(480px,92vw);max-height:90vh;background:var(--bg);color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  .dlg{padding:22px}
+  .dlg h2{margin:0 0 14px;font-family:Georgia,"Hiragino Mincho ProN",serif;font-weight:400}
+  .dlg label{display:block;font-size:13px;color:var(--sub);margin:14px 0 4px}
+  .dlg input[type=text],.dlg input[type=password],.dlg select,.dlg textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:var(--field)}
+  .dlg textarea{height:110px;resize:vertical}
+  .hint{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.5}
+  .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+  .btns button{padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+  .btns .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .danger{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+  .danger button{padding:8px 16px;border-radius:8px;border:1px solid #e5484d;background:transparent;color:#e5484d}
+  .danger button:hover{background:#e5484d;color:#fff}
+
+  @media (max-width:760px){
+    #side{position:fixed;inset:0 auto 0 0;z-index:10;transform:translateX(-100%);box-shadow:2px 0 12px rgba(0,0,0,.2)}
+    #side.open{transform:none}
+    body.collapsed #side{margin-left:0}
+    #backdrop.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:9}
+  }
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="24" height="24"><path d="M6 5h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H16l-7 6v-6H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="#c96442"/><circle cx="10" cy="14" r="2" fill="#fff"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="22" cy="14" r="2" fill="#fff"/></svg>
+    うんうんAI<button id="closeSide" title="閉じる">✕</button>
+  </div>
+  <div class="newRow">
+    <button id="newA">＋ 相づち</button>
+    <button id="newS">＋ 適当検索</button>
+  </div>
+  <div class="label">チャット</div>
+  <div id="list"></div>
+  <div class="foot">
+    <div class="tot"><span>累計消費</span><b id="totTok">0</b></div>
+    <button id="openSettings">⚙ 設定</button>
+  </div>
+</aside>
+<div id="backdrop"></div>
+
+<section id="main">
+  <header>
+    <button id="menu" title="メニュー">☰</button>
+    <div id="title"></div>
+    <button id="theme" title="ブラック / ホワイト"></button>
+  </header>
+  <div id="scroll"><div class="col" id="msgs"></div></div>
+  <div id="composerWrap">
+    <div id="composer">
+      <div class="crow">
+        <textarea id="input" rows="1" placeholder="なんでも話しかけてください"></textarea>
+        <button id="send" title="送信">↑</button>
+      </div>
+      <div class="tools">
+        <select id="mSel" title="モデル"></select>
+        <div class="seg" id="eff">
+          <button data-e="low">Low</button><button data-e="medium">Medium</button><button data-e="high">High</button>
+        </div>
+      </div>
+    </div>
+    <div class="note" id="note"></div>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h2>設定</h2>
+    <label>モード</label>
+    <select id="sMode">
+      <option value="fake">ネタモード（APIなし・演出だけ）</option>
+      <option value="api">APIモード（おまけ・本当に思考してトークン消費）</option>
+    </select>
+    <div class="hint">ネタモードは通信せず、無料でそれっぽく考えているふりをします。モデルと Low / Medium / High は、入力欄の下で切り替えます。</div>
+    <div id="apiBox">
+      <label>AIサービス</label>
+      <select id="sProv"></select>
+      <div id="baseBox" style="display:none">
+        <label>エンドポイントURL</label>
+        <input type="text" id="sBase" placeholder="http://localhost:11434/v1/chat/completions">
+        <div class="hint">OpenAI互換のchat/completionsのURLを入れます。Ollama、LM Studio、vLLMなどが使えます。</div>
+      </div>
+      <label id="keyLabel">APIキー</label>
+      <input type="password" id="sKey" autocomplete="off">
+      <div class="hint">サービスごとに、このブラウザのlocalStorageにだけ保存されます。選んだサービス以外には送信されません。自分専用で使ってください。</div>
+      <label>モデル名</label>
+      <input type="text" id="sModel">
+      <div class="hint">モデル名は変わりやすいので、各社の最新の名前に書き換えてください。思考の量は、入力欄の Low = 4,096 / Medium = 16,384 / High = 32,000 トークン予算に対応します。</div>
+      <label>システムプロンプト（相づちチャット用）</label>
+      <textarea id="sSys"></textarea>
+    </div>
+    <div class="btns">
+      <button id="cancel">閉じる</button>
+      <button class="pri" id="save">保存</button>
+    </div>
+    <div class="danger">
+      <button id="wipe">初期化</button>
+      <div class="hint">チャット、設定、累計消費をすべて消します。初期化しても、APIですでに消費したトークンは戻りません。</div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const DEFAULT_SYS = `あなたは「うんうんAI」です。ユーザーの発言に対して、あいまいな相づちだけを返します。
+
+【思考のルール】
+- 返答する前に、必ず時間をかけて徹底的に考えてください。ユーザーの発言の字面、裏にある感情、文脈、省略された前提、起こりうる誤解、返答の候補とその利害を、できるだけ長く、網羅的に検討してください。
+- 考えるほど良い。結論を急がず、複数の観点から何度も見直してください。
+
+【出力のルール】
+- 最終的な出力は、次のようなごく短いあいまいな相づち1つだけにしてください。
+  「うん」「そうなのか～」「ふーん」「なるほどね」「へぇ～」「そっかぁ」「うんうん」
+- 質問に答えない、助言しない、要約しない、説明しない。
+- 思考内容を最終出力に漏らさない。10文字以内。`;
+
+const SEARCH_SYS = `あなたは「適当検索」です。ユーザーが検索したい言葉を受け取り、検索エンジンのふりをして、もっともらしいが中身のない、でたらめで適当な検索結果を返します。
+
+【思考のルール】
+- 返す前に、時間をかけて徹底的に検討してください。どの情報源が適当そうか、どんな見出しが適当に見えるか、順位をどうするかを、長く網羅的に考えてください。
+
+【出力のルール】
+- 最初に1行で「約◯◯件」と件数を書く。
+- 次に「AI概要」として、あいまいで何も言っていない要約を1〜2文書く。
+- 続けて検索結果を4件、「見出し / 架空のURL（example ドメイン） / 一言の説明」の形で並べる。
+- 事実は述べない。実在するサイト名や人物名は使わない。`;
+
+const REPLIES = ['うん','そうなのか～','ふーん','なるほどね','へぇ～','そっかぁ','うんうん','そうなんだ～','ほぇ～','ふむふむ','あー、うん'];
+
+const FAKE_MODELS = [
+  {name:'ウン・ミニ',     mult:1,  base:5,  rate:1500},
+  {name:'ウン',           mult:3,  base:8,  rate:3000},
+  {name:'ウン・プロ',     mult:8,  base:13, rate:5000},
+  {name:'ウン・ウルトラ', mult:20, base:20, rate:9000},
+  {name:'ウン・ゴッド',   mult:50, base:30, rate:16000}
+];
+const EFFORT = { low:{k:.6, budget:4096}, medium:{k:1, budget:16384}, high:{k:1.8, budget:32000} };
+const EFFORT_LABEL = { low:'Low', medium:'Medium', high:'High' };
+
+const THOUGHTS = [
+  '「{q}」と言っている。まず字面を確認しよう。',
+  '言葉の裏に何かあるのだろうか。いや、ないかもしれない。',
+  '相手は返事を期待している。何を？ たぶん、何か。',
+  '返答の候補を挙げてみる。「うん」「そうなのか～」「ふーん」。',
+  '「うん」は短すぎるだろうか。いや、短さこそ誠意だ。',
+  '逆に「そうなのか～」だと、驚きが強すぎる気もする。',
+  '質問のように見えるが、本当に質問だろうか。',
+  'ここで具体的な助言をすると、責任が発生してしまう。避けるべきだ。',
+  '要約するほどの内容でもない。',
+  '感情を推定する。喜び3、不安2、退屈1、残りは不明。',
+  '待てよ、前の発言との整合性を確認する必要がある。',
+  '確認した。特に問題はなさそうだ。たぶん。',
+  'もう一度、最初から考え直そう。',
+  '考えれば考えるほど、「うん」に近づいていく気がする。',
+  '結論を急ぐのはよくない。もう少し考える。',
+  '哲学的に言えば、相づちとは何か。肯定でも否定でもない、第三の応答だ。',
+  '沈黙よりは良い。でも長文よりは短い方がいい。ちょうどいい長さを探す。',
+  '語尾を伸ばすか。「～」をつけると柔らかくなる。',
+  '{q}に対して専門的に答えるのは過剰だ。',
+  '念のため、別の観点からも検討する。',
+  '誤解を生まない表現を選びたい。ただし、あいまいさは維持する。',
+  '返答にかける時間と中身の釣り合いが取れていない気もするが、気にしない。',
+  '最終案を絞る。残ったのは3つ。',
+  '3つのうち、最も何も言っていないものを選ぶ。',
+  'いや、待った。もう一回だけ「{q}」を読み直そう。',
+  '相手が本当に求めているのは、答えではなく共感かもしれない。',
+  '共感しすぎると、何かを分かった気になってしまう。それは良くない。',
+  'ほどよく聞いているふりをするのが、いちばん安全だ。',
+  'トーンはどうする。明るすぎず、暗すぎず、中くらいで。',
+  '句読点は付けない方が自然だ。付けると意思が出てしまう。',
+  'ここまでの検討を整理する。結論は、まだ出ていない。',
+  'でも、そろそろ出さないといけない気がしてきた。',
+  '最後にもう一度だけ考える。……やっぱり、もう少し考える。'
+];
+const S_THOUGHTS = [
+  '検索クエリ「{q}」を解析している。',
+  '関連しそうな単語を30個ほど思いついた。そのうち29個は関係ない。',
+  'インデックスを探してみる。見つからないが、続ける。',
+  '適当そうな情報源を選ぶ。名前に「百科」とか「速報」とか付いていれば十分だ。',
+  '信頼性は低いが、雰囲気はある。これでいこう。',
+  '見出しを考える。「衝撃」「実は」「たぶん」あたりを混ぜると、それらしい。',
+  '事実を書くのは危険だ。「諸説ある」で逃げよう。',
+  '結果の並び順を決める。順位は気分で決める。',
+  '件数はどのくらいが自然だろう。百万件くらいで、それっぽく見える。',
+  'AI概要を作る。何も言っていないのに、何か言っているように書く。',
+  '「{q}」について本気で調べると大変なので、やめておく。',
+  'もう一度、検索結果として不自然でないか確認する。',
+  '適当さが足りない気がする。もう少し適当にしよう。',
+  '逆に適当すぎて、真面目に見えてしまうかもしれない。バランスを取る。',
+  '最終的に4件に絞る。5件目は用意しない。',
+  'URLは架空のものにしておく。実在すると面倒だ。',
+  '説明文は一言に収める。長く書くとボロが出る。',
+  'もう一度だけ、並び順を入れ替える。意味はない。'
+];
+
+const SITES = [['てきとう百科','tekito-hyakka.example'],['なんとなくニュース','nantonaku-news.example'],['知恵のふくろ','chie-fukuro.example'],['まあまあ速報','maamaa-sokuho.example'],['たぶん辞典','tabun-jiten.example'],['ゆるっとQ&A','yurutto-qa.example'],['ごにょごにょ通信','gonyogonyo.example']];
+const S_TITLES = ['{q}とは？ ざっくり解説','{q}について調べてみた結果、よくわからなかった','【悲報】{q}、実は存在しなかった説','{q}の歴史：昔からあったような気がする','{q}は体にいいの？ 悪いの？ 専門家「どちらでも」','今さら聞けない{q}の基本のき（たぶん）','{q}をめぐる3つの誤解（うち2つは誤解ではない）','{q} 最新ニュースまとめ（昨日くらい）','{q}の正しい読み方と、間違った読み方','{q}が突然ブームに？ 関係者「知らない」','【検証】{q}を1週間続けた結果、1週間経った','{q}ランキング TOP5（5位まで）'];
+const S_SNIPS = ['{q}には諸説あります。どの説も、それなりに説得力があります。','専門家によると、{q}は「状況による」とのことです。','一説では、{q}は昔から身近にあったとされています。','調査の結果、明確な答えは見つかりませんでしたが、雰囲気は伝わりました。','{q}について、多くの人が「聞いたことはある」と回答しています。','結論から言うと、{q}はあります。ない場合もあります。','{q}を理解するには、まず落ち着くことが大切です。','なお、本記事の内容は気分で書かれています。'];
+const S_AI = ['{q}については、いろいろな見方があります。たぶん。','{q}とは、だいたいそういうものです。','{q}は、あるときは{q}で、ないときは{q}ではありません。','結論：{q}です。おそらく。'];
+
+const PROVIDERS = {
+  anthropic:{name:'Anthropic（Claude）', model:'claude-sonnet-5-5', ph:'sk-ant-...'},
+  openai:{name:'OpenAI（GPT）', url:'https://api.openai.com/v1/chat/completions', model:'gpt-5', max:'max_completion_tokens', effort:true, ph:'sk-...'},
+  gemini:{name:'Google（Gemini）', model:'gemini-2.5-pro', ph:'AIza...'},
+  xai:{name:'xAI（Grok）', url:'https://api.x.ai/v1/chat/completions', model:'grok-4', max:'max_completion_tokens', ph:'xai-...'},
+  deepseek:{name:'DeepSeek', url:'https://api.deepseek.com/chat/completions', model:'deepseek-reasoner', max:'max_tokens', ph:'sk-...'},
+  mistral:{name:'Mistral', url:'https://api.mistral.ai/v1/chat/completions', model:'magistral-medium-latest', max:'max_tokens', ph:''},
+  groq:{name:'Groq', url:'https://api.groq.com/openai/v1/chat/completions', model:'openai/gpt-oss-120b', max:'max_completion_tokens', effort:true, ph:'gsk_...'},
+  openrouter:{name:'OpenRouter（ほぼ全モデル）', url:'https://openrouter.ai/api/v1/chat/completions', model:'anthropic/claude-sonnet-4.5', max:'max_tokens', reasoning:true, ph:'sk-or-...'},
+  custom:{name:'OpenAI互換（自分で指定）', url:'', model:'', max:'max_tokens', ph:'（不要なら空欄）', optKey:true}
+};
+const DEFAULTS = { mode:'fake', provider:'anthropic', keys:{}, models:{}, baseUrl:'', sys:DEFAULT_SYS };
+const KEY = 'aizuchi.v1';
+const $ = id => document.getElementById(id);
+const freshState = () => ({ chats:[], current:null, settings:{...DEFAULTS, keys:{}, models:{}}, total:0, fakeTotal:0, ui:{model:1, effort:'medium', theme:null}, lastType:'aizuchi' });
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)) } catch(e){}
+if(!state || !state.chats) state = freshState();
+function normalize(){
+  const f = freshState();
+  state.settings = {...DEFAULTS, ...state.settings};
+  const s = state.settings; s.keys = s.keys||{}; s.models = s.models||{};
+  if(s.key){ s.keys.anthropic = s.keys.anthropic||s.key; delete s.key; }
+  if(s.model){ s.models.anthropic = s.models.anthropic||s.model; delete s.model; }
+  delete s.budget;
+  state.fakeTotal = state.fakeTotal||0; state.total = state.total||0;
+  state.ui = {...f.ui, ...state.ui};
+  state.lastType = state.lastType || 'aizuchi';
+  state.chats.forEach(c=>{ if(!c.type) c.type='aizuchi'; });
+}
+normalize();
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)) }catch(e){} };
+
+let busy = false, ctrl = null;
+const uid = () => Math.random().toString(36).slice(2,10);
+const cur = () => state.chats.find(c=>c.id===state.current);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const isMobile = ()=>matchMedia('(max-width:760px)').matches;
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  let t = state.ui.theme;
+  if(!t) t = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  $('theme').textContent = t==='dark' ? '☀' : '☾';
+  $('theme').title = t==='dark' ? 'ホワイトモードにする' : 'ブラックモードにする';
+}
+$('theme').onclick = ()=>{
+  state.ui.theme = document.documentElement.dataset.theme==='dark' ? 'light' : 'dark';
+  save(); applyTheme();
+};
+
+/* ---------- chats ---------- */
+function newChat(type){
+  type = type || state.lastType || 'aizuchi';
+  const c = { id:uid(), type, title: type==='search' ? '新しい検索' : '新しいチャット', messages:[] };
+  state.chats.unshift(c); state.current = c.id; state.lastType = type; save(); render();
+  $('input').focus();
+}
+function delChat(id){
+  state.chats = state.chats.filter(c=>c.id!==id);
+  if(state.current===id) state.current = state.chats[0]?.id || null;
+  save(); render();
+}
+
+function renderList(){
+  const l = $('list'); l.innerHTML='';
+  state.chats.forEach(c=>{
+    const d = document.createElement('div');
+    d.className = 'item'+(c.id===state.current?' active':'');
+    d.innerHTML = '<span>'+(c.type==='search'?'🔍':'💬')+'</span><span class="t"></span><button class="x" title="削除">×</button>';
+    d.querySelector('.t').textContent = c.title;
+    d.onclick = ()=>{ if(busy) return; state.current=c.id; state.lastType=c.type; save(); render(); if(isMobile()) closeSide(); };
+    d.querySelector('.x').onclick = e=>{ e.stopPropagation(); if(busy) return; if(confirm('このチャットを削除しますか？')) delChat(c.id) };
+    l.appendChild(d);
+  });
+  const fk = state.settings.mode!=='api';
+  $('totTok').textContent = (fk ? state.fakeTotal : state.total).toLocaleString();
+}
+
+function thinkEl(thought, secs, open){
+  const d = document.createElement('details'); d.className='think'; d.open = !!open;
+  d.innerHTML = '<summary><span class="sum"></span></summary><div class="tbody"></div>';
+  d.querySelector('.sum').textContent = secs!=null ? secs+'秒間考えました' : '考えています…';
+  d.querySelector('.tbody').textContent = thought||'';
+  return d;
+}
+function resultsEl(r){
+  const w = document.createElement('div'); w.className='sres';
+  const cnt = document.createElement('div'); cnt.className='cnt'; cnt.textContent = '約 '+r.count.toLocaleString()+' 件（'+r.sec+' 秒）';
+  const ai = document.createElement('div'); ai.className='ai'; ai.innerHTML='<small>AI概要</small><span></span>'; ai.querySelector('span').textContent = r.summary;
+  w.append(cnt, ai);
+  r.items.forEach(it=>{
+    const e = document.createElement('div'); e.className='r';
+    e.innerHTML = '<div class="u"></div><div class="h"></div><div class="s"></div>';
+    e.querySelector('.u').textContent = it.site+' · https://'+it.url;
+    e.querySelector('.h').textContent = it.title;
+    e.querySelector('.s').textContent = it.snip;
+    w.appendChild(e);
+  });
+  return w;
+}
+function msgEl(m){
+  const w = document.createElement('div');
+  w.className = 'msg '+(m.role==='user'?'user':'ai');
+  if(m.role==='assistant' && m.thought) w.appendChild(thinkEl(m.thought, m.secs, false));
+  if(m.results) w.appendChild(resultsEl(m.results));
+  else { const b = document.createElement('div'); b.className='bubble'; b.textContent = m.content; w.appendChild(b); }
+  if(m.role==='assistant' && m.tokens){
+    const meta = document.createElement('div'); meta.className='meta';
+    meta.innerHTML = '<span class="fire">🔥 '+m.tokens.toLocaleString()+' トークン消費</span>'+(m.model ? ' · '+esc(m.model)+' '+(EFFORT_LABEL[m.effort]||'') : '');
+    w.appendChild(meta);
+  }
+  return w;
+}
+const esc = t => String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderMsgs(){
+  const box = $('msgs'); box.innerHTML='';
+  const c = cur();
+  $('title').textContent = c ? c.title : '';
+  if(!c){
+    box.innerHTML = '<div class="hello"><h1>こんにちは</h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>💬 相づちチャット</b><span>何を言っても、たっぷり考えて「うん」と返します。</span></button><button data-t="search"><b>🔍 適当検索</b><span>調べたいことを書くと、適当な検索結果を返します。</span></button></div></div>';
+    box.querySelectorAll('.types button').forEach(b=>b.onclick=()=>newChat(b.dataset.t));
+    return;
+  }
+  if(!c.messages.length){
+    box.innerHTML = c.type==='search'
+      ? '<div class="hello"><h1>何を調べますか</h1><p>調べたいことを書くと、適当な結果を返します。</p></div>'
+      : '<div class="hello"><h1>こんにちは</h1><p>話しかけると、うんと考えて、うんと返します。</p></div>';
+    return;
+  }
+  c.messages.forEach(m=>box.appendChild(msgEl(m)));
+  $('scroll').scrollTop = 1e9;
+}
+function renderTools(){
+  const api = state.settings.mode==='api';
+  const sel = $('mSel');
+  if(api){
+    const p = state.settings.provider, P = PROVIDERS[p];
+    const mn = state.settings.models[p] || P.model || 'モデル未設定';
+    sel.innerHTML = ''; const o = document.createElement('option'); o.textContent = mn; sel.appendChild(o); sel.disabled = true;
+  }else{
+    sel.disabled = false;
+    sel.innerHTML = FAKE_MODELS.map((m,i)=>`<option value="${i}">${m.name} ×${m.mult}</option>`).join('');
+    sel.value = state.ui.model;
+  }
+  $('eff').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.e===state.ui.effort));
+  const c = cur(), search = c && c.type==='search';
+  $('input').placeholder = search ? '調べたいことを入力' : 'なんでも話しかけてください';
+  $('note').textContent = search ? 'この検索は膨大な思考のすえ、適当な結果を返します。' : 'このAIは膨大な思考のすえ、ひとことだけ返します。';
+}
+function render(){ renderList(); renderMsgs(); renderTools(); }
+
+$('mSel').onchange = e=>{ state.ui.model = +e.target.value; save(); };
+$('eff').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.ui.effort=b.dataset.e; save(); renderTools(); });
+
+/* ---------- fake generators ---------- */
+function mkThought(type, q, n){
+  const pool = type==='search' ? S_THOUGHTS : THOUGHTS;
+  const qq = q.length>14 ? q.slice(0,14)+'…' : q;
+  let lines = [];
+  while(lines.length < n){ lines = lines.concat(shuffle(pool)); }
+  return lines.slice(0,n).map(l=>l.replace(/\{q\}/g,qq)).join('\n\n');
+}
+function mkResults(q){
+  const qq = q.length>16 ? q.slice(0,16)+'…' : q;
+  const f = t=>t.replace(/\{q\}/g,qq);
+  const sites = shuffle(SITES).slice(0,4), titles = shuffle(S_TITLES), snips = shuffle(S_SNIPS);
+  return {
+    count: 80000 + Math.floor(Math.random()*9000000),
+    sec: (0.2 + Math.random()*0.7).toFixed(2),
+    summary: f(pick(S_AI)),
+    items: sites.map((s,i)=>({ site:s[0], url:s[1]+'/'+Math.random().toString(36).slice(2,8), title:f(titles[i]), snip:f(snips[i]) }))
+  };
+}
+
+/* ---------- API ---------- */
+async function readSSE(res, onJson){
+  const rd = res.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  while(true){
+    const {value, done} = await rd.read();
+    if(done) break;
+    buf += dec.decode(value, {stream:true}).replace(/\r\n/g,'\n');
+    let i;
+    while((i = buf.indexOf('\n\n')) >= 0){
+      const chunk = buf.slice(0,i); buf = buf.slice(i+2);
+      for(const line of chunk.split('\n')){
+        if(!line.startsWith('data:')) continue;
+        const d = line.slice(5).trim();
+        if(!d || d==='[DONE]') continue;
+        let j; try{ j = JSON.parse(d) }catch(e){ continue }
+        onJson(j);
+      }
+    }
+  }
+}
+async function apiError(res){
+  let t = await res.text();
+  try{ const j = JSON.parse(t); const e = (Array.isArray(j)?j[0]:j).error || j; t = e.message || (typeof e==='string'?e:t); }catch(e){}
+  return new Error('API '+res.status+': '+t);
+}
+const effortOf = b => b<=4096 ? 'low' : b<=16384 ? 'medium' : 'high';
+
+async function callProvider(hist, s, sys, budget, sig, u, cb){
+  const p = s.provider, P = PROVIDERS[p], key = s.keys[p]||'', model = s.models[p]||P.model;
+  if(p==='anthropic'){
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', signal:sig,
+      headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({ model, max_tokens:budget+1024, stream:true, thinking:{type:'enabled', budget_tokens:budget}, system:sys, messages:hist })
+    });
+    if(!res.ok) throw await apiError(res);
+    await readSSE(res, ev=>{
+      if(ev.type==='message_start') u.inTok = ev.message.usage?.input_tokens || 0;
+      else if(ev.type==='content_block_delta'){
+        if(ev.delta.type==='thinking_delta') cb.think(ev.delta.thinking);
+        else if(ev.delta.type==='text_delta') cb.text(ev.delta.text);
+      }
+      else if(ev.type==='message_delta') u.outTok = ev.usage?.output_tokens ?? u.outTok;
+      else if(ev.type==='error') throw new Error(ev.error?.message || 'stream error');
+    });
+    return;
+  }
+  if(p==='gemini'){
+    const cap = /pro/i.test(model) ? 32768 : 24576;
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':streamGenerateContent?alt=sse&key='+encodeURIComponent(key);
+    const res = await fetch(url, {
+      method:'POST', signal:sig, headers:{'content-type':'application/json'},
+      body: JSON.stringify({
+        systemInstruction:{parts:[{text:sys}]},
+        contents: hist.map(m=>({role:m.role==='assistant'?'model':'user', parts:[{text:m.content}]})),
+        generationConfig:{ maxOutputTokens:budget+1024, thinkingConfig:{thinkingBudget:Math.min(budget,cap), includeThoughts:true} }
+      })
+    });
+    if(!res.ok) throw await apiError(res);
+    await readSSE(res, ev=>{
+      const parts = ev.candidates?.[0]?.content?.parts || [];
+      for(const pt of parts){ if(!pt.text) continue; if(pt.thought) cb.think(pt.text); else cb.text(pt.text); }
+      const um = ev.usageMetadata;
+      if(um){ u.inTok = um.promptTokenCount||u.inTok; u.outTok = (um.candidatesTokenCount||0)+(um.thoughtsTokenCount||0); }
+    });
+    return;
+  }
+  // OpenAI互換
+  const url = p==='custom' ? s.baseUrl : P.url;
+  const base = { model, stream:true, messages:[{role:'system',content:sys}, ...hist] };
+  base[P.max||'max_tokens'] = budget + 2048;
+  const extras = {};
+  if(P.effort) extras.reasoning_effort = effortOf(budget);
+  if(P.reasoning) extras.reasoning = {max_tokens:budget};
+  const headers = {'content-type':'application/json'};
+  if(key) headers.authorization = 'Bearer '+key;
+  const call = body => fetch(url, {method:'POST', signal:sig, headers, body:JSON.stringify(body)});
+  let res = await call({...base, stream_options:{include_usage:true}, ...extras});
+  if(res.status===400) res = await call(base);   // 未対応パラメータなら素の形で再試行
+  if(!res.ok) throw await apiError(res);
+  await readSSE(res, ev=>{
+    if(ev.error) throw new Error(ev.error.message || 'stream error');
+    const d = ev.choices?.[0]?.delta;
+    if(d){
+      const r = d.reasoning_content || d.reasoning;
+      if(typeof r==='string' && r) cb.think(r);
+      if(typeof d.content==='string' && d.content) cb.text(d.content);
+    }
+    const us = ev.usage || ev.x_groq?.usage;
+    if(us){ u.inTok = us.prompt_tokens ?? u.inTok; u.outTok = us.completion_tokens ?? u.outTok; }
+  });
+}
+
+/* ---------- send ---------- */
+async function send(){
+  if(busy){ ctrl && ctrl.abort(); return; }
+  const text = $('input').value.trim();
+  if(!text) return;
+  const s = state.settings, api = s.mode==='api';
+  const P = PROVIDERS[s.provider] || PROVIDERS.anthropic;
+  if(api && ((!s.keys[s.provider] && !P.optKey) || (s.provider==='custom' && !s.baseUrl))){ openSettings(); return; }
+  if(!cur()) newChat(state.lastType);
+  const c = cur();
+  c.messages.push({role:'user', content:text});
+  if(c.messages.length===1) c.title = text.slice(0,24);
+  $('input').value=''; autosize(); save(); render();
+
+  const hist = c.messages.map(m=>({role:m.role, content:m.content}));
+  const box = $('msgs');
+  const w = document.createElement('div'); w.className='msg ai';
+  const det = thinkEl('', null, true);
+  det.querySelector('summary').insertAdjacentHTML('afterbegin','<span class="spinner"></span>');
+  const sum = det.querySelector('.sum'), tb = det.querySelector('.tbody');
+  const live = document.createElement('div'); live.className='bubble';
+  w.append(det, live); box.appendChild(w); $('scroll').scrollTop = 1e9;
+
+  setBusy(true);
+  ctrl = new AbortController();
+  const ef = state.ui.effort;
+  const t0 = performance.now();
+  let thought = '', reply = '', results = null, tokens = 0, secs = 0, err = null, modelName = '';
+
+  if(!api){
+    const fm = FAKE_MODELS[state.ui.model] || FAKE_MODELS[1];
+    modelName = fm.name;
+    const dur = fm.base*1000*EFFORT[ef].k*(0.8+Math.random()*0.4);
+    const target = Math.floor(dur/1000*fm.rate*(0.85+Math.random()*0.3));
+    const full = mkThought(c.type, text, Math.max(4, Math.round(dur/1400)));
+    const sig = ctrl.signal;
+    while(!sig.aborted){
+      const p = Math.min(1,(performance.now()-t0)/dur);
+      const e = 1-Math.pow(1-p,1.4);
+      tb.textContent = full.slice(0, Math.floor(full.length*e));
+      tb.scrollTop = 1e9;
+      sum.textContent = '考えています… '+Math.floor(target*e).toLocaleString()+' トークン · '+Math.floor((performance.now()-t0)/1000)+'秒';
+      $('scroll').scrollTop = 1e9;
+      if(p>=1) break;
+      await new Promise(r=>setTimeout(r,50));
+    }
+    if(!sig.aborted){
+      thought = full; tokens = target; secs = Math.max(1,Math.round(dur/1000));
+      if(c.type==='search'){ results = mkResults(text); reply = results.summary; }
+      else { const prev = c.messages.filter(m=>m.role==='assistant').slice(-1)[0]?.content; do{ reply = pick(REPLIES) }while(reply===prev); }
+      state.fakeTotal += tokens;
+    } else err = '中断しました';
+  } else {
+    modelName = s.models[s.provider] || P.model || '';
+    const u = {inTok:0, outTok:0};
+    const timer = setInterval(()=>{ sum.textContent = '考えています… '+Math.floor((performance.now()-t0)/1000)+'秒'; }, 500);
+    try{
+      await callProvider(hist, s, c.type==='search' ? SEARCH_SYS : s.sys, EFFORT[ef].budget, ctrl.signal, u, {
+        think:t=>{ thought+=t; tb.textContent=thought; tb.scrollTop=1e9; },
+        text:t=>{ reply+=t; live.textContent=reply; $('scroll').scrollTop=1e9; }
+      });
+    }catch(e){
+      err = e.name==='AbortError' ? '中断しました' : e.message;
+    }
+    clearInterval(timer);
+    tokens = u.inTok + u.outTok; secs = Math.max(1,Math.round((performance.now()-t0)/1000));
+    if(thought.length>6000) thought = thought.slice(0,6000)+'…';
+    if(tokens) state.total += tokens;
+  }
+
+  if(reply || (api && tokens)){
+    c.messages.push({role:'assistant', content: reply || '…', results, thought, secs: thought ? secs : null, tokens, fake:!api, model:modelName, effort:ef});
+  }
+  save(); setBusy(false); ctrl=null; render();
+  if(err){
+    const e = document.createElement('div'); e.className='msg'; e.innerHTML='<div class="err"></div>';
+    e.firstChild.textContent = err; $('msgs').appendChild(e);
+  }
+}
+function setBusy(b){
+  busy = b;
+  const btn = $('send');
+  btn.textContent = b ? '■' : '↑';
+  btn.classList.toggle('stop', b);
+  btn.title = b ? '停止' : '送信';
+}
+
+function autosize(){ const t=$('input'); t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,200)+'px'; }
+$('input').addEventListener('input', autosize);
+$('input').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey && !e.isComposing && e.keyCode!==229){ e.preventDefault(); send(); }
+});
+$('send').onclick = send;
+$('newA').onclick = ()=>{ if(!busy){ newChat('aizuchi'); if(isMobile()) closeSide(); } };
+$('newS').onclick = ()=>{ if(!busy){ newChat('search'); if(isMobile()) closeSide(); } };
+
+/* ---------- sidebar ---------- */
+function closeSide(){ if(isMobile()){ $('side').classList.remove('open'); $('backdrop').classList.remove('show'); } else document.body.classList.add('collapsed'); }
+$('menu').onclick = ()=>{
+  if(isMobile()){ const o=$('side').classList.toggle('open'); $('backdrop').classList.toggle('show',o); }
+  else document.body.classList.toggle('collapsed');
+};
+$('closeSide').onclick = closeSide;
+$('backdrop').onclick = closeSide;
+
+/* ---------- settings ---------- */
+const dlg = $('dlg');
+let tmp = null, shownProv = null;
+$('sProv').innerHTML = Object.entries(PROVIDERS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+function stash(){ if(!shownProv) return; tmp.keys[shownProv] = $('sKey').value.trim(); tmp.models[shownProv] = $('sModel').value.trim(); }
+function showProv(){
+  const p = $('sProv').value, P = PROVIDERS[p];
+  shownProv = p;
+  $('sKey').value = tmp.keys[p]||''; $('sKey').placeholder = P.ph||'';
+  $('sModel').value = tmp.models[p] || P.model; $('sModel').placeholder = P.model || 'モデル名';
+  $('keyLabel').textContent = P.name+' のAPIキー';
+  $('baseBox').style.display = p==='custom' ? '' : 'none';
+}
+function toggleApi(){ $('apiBox').style.display = $('sMode').value==='api' ? '' : 'none'; }
+function openSettings(){
+  const s = state.settings;
+  tmp = {keys:{...s.keys}, models:{...s.models}};
+  $('sMode').value = s.mode; toggleApi();
+  $('sProv').value = s.provider; shownProv = null; showProv();
+  $('sBase').value = s.baseUrl||''; $('sSys').value = s.sys;
+  dlg.showModal();
+}
+$('sProv').onchange = ()=>{ stash(); showProv(); };
+$('sMode').onchange = toggleApi;
+$('openSettings').onclick = openSettings;
+$('cancel').onclick = ()=>dlg.close();
+$('save').onclick = ()=>{
+  stash();
+  Object.keys(tmp.models).forEach(k=>{ if(!tmp.models[k] || tmp.models[k]===PROVIDERS[k].model) delete tmp.models[k]; });
+  state.settings = { mode:$('sMode').value, provider:$('sProv').value, keys:tmp.keys, models:tmp.models, baseUrl:$('sBase').value.trim(), sys:$('sSys').value||DEFAULT_SYS };
+  save(); dlg.close(); render();
+};
+$('wipe').onclick = ()=>{
+  if(busy && ctrl) ctrl.abort();
+  if(!confirm('チャット、設定、累計消費をすべて消します。\n\nなお、APIですでに消費したトークンは戻りません。\n\n初期化しますか？')) return;
+  try{ localStorage.removeItem(KEY) }catch(e){}
+  state = freshState(); normalize(); save();
+  dlg.close(); document.body.classList.remove('collapsed');
+  applyTheme(); render();
+};
+
+applyTheme();
+if(!state.current && state.chats.length) state.current = state.chats[0].id;
+render();
+</script>
+</body>
+</html>
