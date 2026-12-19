@@ -6,6 +6,7 @@
 <title>うんうんAI</title>
 <meta name="description" content="うーんと考えて、うんと答える。何を話しかけても、全力で悩んだすえに「うん」と返すAIです。調べものはKensakuにおまかせ。ブラウザだけで動きます。">
 <meta name="theme-color" content="#c96442">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -25,9 +26,10 @@
 <meta name="twitter:image" content="https://tekitou-ai.pages.dev/ogp.png">
 <style>
   :root{
-    --bg:#faf9f5; --side:#f0eee6; --card:#ffffff; --ink:#1f1e1d; --sub:#73726c;
-    --line:#e3e0d5; --accent:#c96442; --accent-d:#b5563a; --user:#f0eee6;
-    --hover:#e8e5da; --active:#e3e0d3; --field:#ffffff; --soft:#f5f3ec;
+    color-scheme:light;
+    --bg:#ffffff; --side:#f6f6f6; --card:#ffffff; --ink:#1a1a1a; --sub:#6b6b6b;
+    --line:#e4e4e4; --accent:#c96442; --accent-d:#b5563a; --user:#f1f1f1;
+    --hover:#ececec; --active:#e4e4e4; --field:#ffffff; --soft:#f6f6f6;
   }
   :root[data-theme=dark]{
     color-scheme:dark;
@@ -87,7 +89,7 @@
   .bubble{white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:calc(16px*var(--fs,1))}
   .msg.user .bubble{background:var(--user);padding:10px 16px;border-radius:18px;max-width:80%}
   .msg.ai .bubble{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:calc(17px*var(--fs,1));padding:2px 0}
-  .meta{font-size:12px;color:var(--sub);margin-top:6px}
+  .meta{font-size:calc(12px*var(--fs,1));color:var(--sub);margin-top:6px}
   .meta .fire{color:var(--accent-d)}
   .err{color:#e5484d;font-size:14px;white-space:pre-wrap}
 
@@ -97,7 +99,7 @@
   details.think summary::-webkit-details-marker{display:none}
   details.think summary::after{content:"›";margin-left:auto;transition:transform .15s}
   details.think[open] summary::after{transform:rotate(90deg)}
-  details.think .tbody{padding:0 14px 12px;white-space:pre-wrap;line-height:1.75;max-height:220px;overflow-y:auto;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
+  details.think .tbody{padding:0 14px 12px;white-space:pre-wrap;line-height:1.75;max-height:220px;overflow-y:auto;border-top:1px solid var(--line);padding-top:10px;font-size:calc(13.5px*var(--fs,1))}
   details.think .tbody{contain:content;overscroll-behavior:contain}
   @keyframes blink{50%{opacity:0}}
   .tbody.live::after,.bubble.typing::after{content:'▍';color:var(--accent);margin-left:1px;animation:blink 1s steps(1) infinite}
@@ -121,6 +123,7 @@
   #composer:focus-within{border-color:var(--sub)}
   .crow{display:flex;align-items:flex-end;gap:8px}
   #input{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.5;max-height:200px;background:transparent;padding:6px 0}
+  #composer #input{font-size:calc(16px*var(--fs,1))}
   #send{width:36px;height:36px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:18px;flex-shrink:0}
   #send:hover{background:var(--accent-d)}
   #send.stop{background:#666}
@@ -326,7 +329,7 @@
     #composer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 12px;border-radius:20px}
     #composer .crow,#composer .tools{display:contents}
     #chips{order:0;width:100%;margin:0}
-    #input{order:1;flex:1 1 100%;font-size:16px;padding:4px 2px;min-height:28px}
+    #input{order:1;flex:1 1 100%;font-size:calc(16px*var(--fs,1));padding:4px 2px;min-height:28px}
     #clip{order:2}#mic{order:3}
     #mSel,#eff{display:none}
     #mchip{display:inline-flex;order:4;flex:1 1 0;min-width:0;justify-content:flex-end;align-items:center;gap:6px;height:36px;margin-left:auto;padding:0 12px;border:0;background:transparent;color:var(--sub);font-size:14px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1461,7 +1464,7 @@ async function respond(c, text, files, opts){
 }
 
 /* ---------- settings extras / memory / backup / login / keys ---------- */
-function applyFont(){ document.documentElement.style.setProperty('--fs', {s:.9,m:1,l:1.15}[state.ui.font]||1); }
+function applyFont(){ document.documentElement.style.setProperty('--fs', {s:.85,m:1,l:1.3}[state.ui.font]||1); }
 function renderMem(){
   const box=$('memList'); box.innerHTML='';
   if(!state.memory.length){ const d=document.createElement('div'); d.className='hint'; d.textContent='まだ何も覚えていません。'; box.appendChild(d); return; }
