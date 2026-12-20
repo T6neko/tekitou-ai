@@ -266,7 +266,13 @@
   #pop button.dng{color:#e5484d}
   #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%)}
-  .hbtn{border:0;background:none;color:var(--sub);padding:6px;border-radius:8px;display:inline-flex}
+  .hbtn{border:0;background:none;color:var(--sub);padding:6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+  .hbtn.acct.on{color:var(--accent-d)}
+  .fgrid button{display:flex;align-items:center;justify-content:flex-start;gap:10px;white-space:nowrap;padding-left:16px!important}
+  .hbtn svg{width:22px;height:22px}
+  .item .ty{font-size:12px;color:var(--sub)}
+  .types .gi{font-style:normal;display:inline-block;width:1.5em;text-align:center;margin-right:2px}
+  .fgrid .gi,.newRow .gi{font-style:normal;width:18px;text-align:center;flex-shrink:0;font-size:15px;line-height:1}
   .hbtn:hover{background:var(--hover)}
   .hbtn.acct{font-size:13px;gap:6px;align-items:center;padding:6px 10px}
   .lclose{position:absolute;top:14px;right:16px;border:0;background:none;font-size:20px;color:var(--sub);padding:6px 10px;border-radius:8px}
@@ -363,7 +369,7 @@
     .item .more{padding:8px 10px}
     #pop button{padding:12px 12px}
     .fgrid button,.newRow button{padding:12px 6px}
-    .hbtn,#menu{min-width:44px;min-height:44px;justify-content:center}
+    .hbtn,#menu{min-width:44px;min-height:44px;justify-content:center;align-items:center;display:inline-flex}
     .xbtn{width:40px;height:40px}
     .sugs button{padding:11px 16px;font-size:14px}
     .skip{padding:6px 12px}
@@ -437,7 +443,7 @@
   <div id="list"></div>
   <div class="foot">
     <div class="tot"><span>累計消費</span><b id="totTok">0</b></div>
-    <div class="fgrid"><button id="openPlug">❖ プラグイン</button><button id="openStats">▥ 統計・実績</button><button id="openPlan">✦ プラン</button><button id="openSettings">⚙︎ 設定</button></div>
+    <div class="fgrid"><button id="openPlug"><i class="gi">❖</i><span>プラグイン</span></button><button id="openStats"><i class="gi">▥</i><span>統計・実績</span></button><button id="openPlan"><i class="gi">✦</i><span>プラン</span></button><button id="openSettings"><i class="gi">⚙︎</i><span>設定</span></button></div>
   </div>
 </aside>
 <div id="backdrop"></div>
@@ -1388,7 +1394,7 @@ function renderMsgs(){
   $('exportBtn').style.display = c && c.messages.length ? '' : 'none';
   if(!c){
     const x = hello(null);
-    box.innerHTML = '<div class="hello"><h1></h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>● Aizuchi</b><span>うーんと考えてうんと答えます</span></button><button data-t="search"><b>◎ Kensaku</b><span>ちょっとだけいい感じに検索します</span></button><button data-t="code"><b>‹› tekitou code</b><span>それっぽいコードを、適当に書きます</span></button></div></div>';
+    box.innerHTML = '<div class="hello"><h1></h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b><i class="gi">●</i>Aizuchi</b><span>うーんと考えてうんと答えます</span></button><button data-t="search"><b><i class="gi">◎</i>Kensaku</b><span>ちょっとだけいい感じに検索します</span></button><button data-t="code"><b><i class="gi">‹›</i>tekitou code</b><span>それっぽいコードを、適当に書きます</span></button></div></div>';
     box.querySelector('h1').textContent = x.h;
     box.querySelectorAll('.types button').forEach(b=>b.onclick=()=>newChat(b.dataset.t));
     return;
@@ -2220,7 +2226,8 @@ function showLogin(){ $('lUser').value=''; $('lPass').value=''; setLoginMode('in
 function hideLogin(){ $('login').classList.remove('show'); }
 function updateAcct(){
   const on=!!state.ui.loggedIn;
-  $('acct').innerHTML = '<span>●</span><span class="hide-m">&nbsp;'+(on ? OK_USER : 'ログイン')+'</span>';
+  $('acct').innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" '+(on?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.8"')+'/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" '+(on?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"')+'/></svg><span class="hide-m">'+(on ? OK_USER : 'ログイン')+'</span>';
+  $('acct').classList.toggle('on', on);
   $('acct').title = on ? 'ログイン中（クリックでログアウト）' : 'ログインする';
   $('logout').style.display = on ? '' : 'none'; $('loginLbl').style.display = on ? 'none' : '';
 }
@@ -2275,7 +2282,7 @@ function aizuchiSys(s){
   return s.sys + '\n\n【今回使える返事】最終的な出力は、次の中から1つだけ選んでください（上の例よりこちらを優先）。\n' + list.map(x=>'「'+x+'」').join('、');
 }
 function plugCount(){ const en = state.plugins.enabled; return allPlugins().filter(p=>en[p.id] && p.replies.length).length; }
-function updatePlugBtn(){ $('openPlug').textContent = '❖ プラグイン ('+plugCount()+')'; }
+function updatePlugBtn(){ $('openPlug').querySelector('span').textContent = 'プラグイン ('+plugCount()+')'; }
 
 const pdlg = $('pdlg');
 function plugMsg(t, ok){ const m=$('pMsg'); m.textContent=t||''; m.className='pmsg '+(t?(ok?'ok':'ng'):''); }
