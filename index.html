@@ -2577,7 +2577,7 @@ async function startCall(){
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
   catch(e){ toast('マイクが使えませんでした。許可を確認してください'); return; }
   const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
-  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .15; src.connect(an);
   Object.assign(CALL, {on:true, stream, ctx, an, t0:performance.now(), muted:false, playing:false, playEnd:0, last:[],
     floor:.004, inSeg:false, segStart:0, lastVoice:0, lastBC:0, nextGap:3000, segBC:0, lastEvent:performance.now(), tokens:0, vFrames:0});
   $('call').hidden = false; $('cStat').textContent = '接続中…'; $('cTok').textContent = ''; $('cMute').classList.remove('off'); $('cTime').textContent = '00:00';
