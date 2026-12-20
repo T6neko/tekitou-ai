@@ -437,7 +437,7 @@
   <div id="list"></div>
   <div class="foot">
     <div class="tot"><span>累計消費</span><b id="totTok">0</b></div>
-    <div class="fgrid"><button id="openPlug">🧩 プラグイン</button><button id="openStats">📊 統計・実績</button><button id="openPlan">✨ プラン</button><button id="openSettings">⚙ 設定</button></div>
+    <div class="fgrid"><button id="openPlug">❖ プラグイン</button><button id="openStats">▥ 統計・実績</button><button id="openPlan">✦ プラン</button><button id="openSettings">⚙︎ 設定</button></div>
   </div>
 </aside>
 <div id="backdrop"></div>
@@ -485,7 +485,7 @@
   <canvas id="cWave" width="600" height="140"></canvas>
   <div class="ccap" id="cCap"></div>
   <div class="ctok" id="cTok"></div>
-  <div class="cbtns"><button id="cMute" title="ミュート">🎙️</button><button id="cEnd" title="通話を終える"><svg viewBox="0 0 24 24" width="30" height="30" style="transform:rotate(135deg)"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button></div>
+  <div class="cbtns"><button id="cMute" title="ミュート">◉</button><button id="cEnd" title="通話を終える"><svg viewBox="0 0 24 24" width="30" height="30" style="transform:rotate(135deg)"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button></div>
   <p class="cnote">音声は端末の外へ送らず、録音もしません。返事は「うん」などの相づちだけです。</p>
 </div></div>
 <div id="login"><button class="lclose" id="lClose2" title="あとでする">✕</button><div class="lbox">
@@ -620,7 +620,7 @@ const BUILTIN = [
   {id:'baby', name:'赤ちゃん', desc:'言葉になる前の返事。', replies:['ばぶ','あうー','だー','ぶー','まんま','きゃっきゃ']},
   {id:'samurai', name:'武士', desc:'時代がかった相づち。', replies:['あいわかった','左様か','うむ','であるか','なるほどでござる','相分かった','ほう']},
   {id:'cat', name:'猫', desc:'鳴き声だけで返します。', replies:['にゃん','にゃ～','ふみゃ','にゃーん','ごろごろ','…にゃ']},
-  {id:'emoji', name:'絵文字', desc:'言葉を使いません。', replies:['👍','🙂','🤔','😌','✨','👀','🫡']},
+  {id:'emoji', name:'記号', desc:'言葉を使いません。', replies:['▲','☺','？','◡','✦','◔','⌃']},
   {id:'silent', name:'沈黙', desc:'ほぼ何も言いません。', replies:['…','……','………','（間）','（うなずく）']},
   {id:'robot', name:'ロボット', desc:'機械的な応答。', replies:['了解しました','ピポパ','処理しました','受信しました','ガガ…ピー','データを保存しました']}
 ];
@@ -694,12 +694,12 @@ const SITES = [['てきとう百科','tekito-hyakka.example'],['なんとなく�
 const S_TITLES = ['{q}とは？ ざっくり解説','{q}について調べてみた結果、よくわからなかった','【悲報】{q}、実は存在しなかった説','{q}の歴史：昔からあったような気がする','{q}は体にいいの？ 悪いの？ 専門家「どちらでも」','今さら聞けない{q}の基本のき（たぶん）','{q}をめぐる3つの誤解（うち2つは誤解ではない）','{q} 最新ニュースまとめ（昨日くらい）','{q}の正しい読み方と、間違った読み方','{q}が突然ブームに？ 関係者「知らない」','【検証】{q}を1週間続けた結果、1週間経った','{q}ランキング TOP5（5位まで）'];
 const S_SNIPS = ['{q}には諸説あります。どの説も、それなりに説得力があります。','専門家によると、{q}は「状況による」とのことです。','一説では、{q}は昔から身近にあったとされています。','調査の結果、明確な答えは見つかりませんでしたが、雰囲気は伝わりました。','{q}について、多くの人が「聞いたことはある」と回答しています。','結論から言うと、{q}はあります。ない場合もあります。','{q}を理解するには、まず落ち着くことが大切です。','なお、本記事の内容は気分で書かれています。'];
 const S_DEF = ['{q}：ある、もしくはない物事のこと。','{q}：なんとなく人が思い浮かべるもの。','{q}：詳しくは、また今度。','{q}：{q}っぽいもの全般。','{q}：言われてみれば、そんな気がするもの。'];
-const S_IMG = [['🌄','{q} 風景'],['🧸','{q} かわいい'],['🍙','{q} たぶん食べ物'],['🌀','{q} イメージ'],['🪴','{q} 自然'],['🧩','{q} パズル'],['🎈','{q} イベント'],['🗿','{q} 像'],['🌸','{q} 春'],['🔭','{q} 遠景']];
+const S_IMG = [['◭','{q} 風景'],['♥','{q} かわいい'],['◍','{q} たぶん食べ物'],['◌','{q} イメージ'],['❀','{q} 自然'],['❖','{q} パズル'],['◯','{q} イベント'],['▮','{q} 像'],['✿','{q} 春'],['⌖','{q} 遠景']];
 const S_VID = ['【10分で】{q}をざっくり理解する','{q}やってみた（結果は聞かないで）','{q}の秘密、ついに判明…？','寝ながら聞ける{q}の話','【作業用BGM】{q}について考える音','{q} 切り抜き集'];
 const S_CH = ['てきとうチャンネル','なんとなくTV','ゆるゆる大学','ぼんやり研究所','たぶん放送局'];
 const S_NEWS = ['{q}、各地で「あった」との声','{q}に関する新たな見解、特になし','専門家会議で{q}を議論、結論は持ち越し','{q}ブームの兆し？ 関係者「たぶん」','{q}をめぐり注目集まる、理由は不明','{q}の影響、「あるかもしれない」と発表'];
 const S_QA = [['{q}ってなんですか？','いい質問です。回答は「うん」です。'],['{q}は毎日やったほうがいい？','毎日でも、たまにでも、お好みです。'],['{q}の始め方は？','まず、始めたいと思うところから始めます。'],['{q}と似ているものは？','だいたい{q}に似ています。'],['{q}は危険ですか？','状況によります。状況は特にありません。'],['{q}っていつからあるの？','気づいたころには、もうありました。']];
-const S_SHOP = [['📦','{q} お得セット'],['🎁','{q} ギフト用'],['🧴','{q} 愛用品'],['🧢','{q} グッズ'],['📘','{q}の本（たぶん）'],['🔧','{q} 便利キット']];
+const S_SHOP = [['▣','{q} お得セット'],['◈','{q} ギフト用'],['▯','{q} 愛用品'],['◗','{q} グッズ'],['▤','{q}の本（たぶん）'],['✱','{q} 便利キット']];
 const S_PLACE = ['{q} 専門店（営業中かも）','カフェ {q}','{q}センター 本店','{q}ひろば','{q}ストア 駅前店','{q}の里'];
 const S_REL = ['{q} とは','{q} 意味','{q} 違い','{q} やり方','{q} おすすめ','{q} 初心者','{q} 歴史','{q} 口コミ','{q} 最新','{q} まとめ','{q} 無料','{q} 近く'];
 /* ---------- tekitou code: ぜんぶ適当なコード ---------- */
@@ -1135,7 +1135,7 @@ function itemEl(c){
   const d=document.createElement('div');
   d.className='item'+(c.id===state.current?' active':'');
   d.innerHTML='<span class="ty"></span><span class="t"></span><button class="more" title="メニュー"></button>';
-  d.querySelector('.ty').innerHTML = c.pin ? '<span class="pin">'+ico('pin')+'</span>' : (c.type==='search'?'🔍':c.type==='code'?'⌨️':'💬');
+  d.querySelector('.ty').innerHTML = c.pin ? '<span class="pin">'+ico('pin')+'</span>' : (c.type==='search'?'◎':c.type==='code'?'‹›':'●');
   d.querySelector('.t').textContent=c.title;
   const mb=d.querySelector('.more'); mb.innerHTML=ico('more');
   d.onclick=()=>{ if(busy) return; state.current=c.id; state.lastType=c.type; save(); render(); if(isMobile()) closeSide(); };
@@ -1159,7 +1159,7 @@ function renderList(){
     folders.forEach(f=>{
       const closed=!!state.foldersClosed[f], list=rest.filter(c=>c.folder===f);
       const h=document.createElement('div'); h.className='flabel';
-      h.textContent=(closed?'▸ ':'▾ ')+'📁 '+f+' ('+list.length+')';
+      h.textContent=(closed?'▸ ':'▾ ')+'❐ '+f+' ('+list.length+')';
       h.onclick=()=>{ if(closed) delete state.foldersClosed[f]; else state.foldersClosed[f]=1; save(); renderList(); };
       l.appendChild(h);
       if(!closed) list.forEach(c=>l.appendChild(itemEl(c)));
@@ -1192,11 +1192,11 @@ function resultsEl(r){
     switch(b.t){
       case 'def': d=blk('def','辞書'); d.append(el('div','w',b.w), el('div','p',b.p)); { const ol=document.createElement('ol'); b.d.forEach(x=>ol.appendChild(el('li',null,x))); d.appendChild(ol); } break;
       case 'img': d=blk('','画像'); { const g=el('div','imgs'); b.i.forEach(x=>{ const c=el('div'); c.append(tile('t',x.h,x.e), el('div','c',x.c)); g.appendChild(c); }); d.appendChild(g); } break;
-      case 'vid': d=blk('','動画'); { const g=el('div','vids'); b.i.forEach(x=>{ const c=el('div'); const th=tile('th',x.h,'▶'); th.appendChild(el('b',null,x.l)); c.append(th, el('div','tt',x.c), el('div','ch',x.n)); g.appendChild(c); }); d.appendChild(g); } break;
+      case 'vid': d=blk('','動画'); { const g=el('div','vids'); b.i.forEach(x=>{ const c=el('div'); const th=tile('th',x.h,'▶︎'); th.appendChild(el('b',null,x.l)); c.append(th, el('div','tt',x.c), el('div','ch',x.n)); g.appendChild(c); }); d.appendChild(g); } break;
       case 'news': d=blk('news','ニュース'); b.i.forEach(x=>{ const n=el('div','n',x.c); n.appendChild(el('small',null,x.n+' · '+x.a)); d.appendChild(n); }); break;
       case 'qa': d=blk('','他の人はこちらも質問'); b.i.forEach(x=>{ const q=document.createElement('details'); q.className='qa'; q.append(el('summary',null,x.q), el('div',null,x.a)); d.appendChild(q); }); break;
       case 'shop': d=blk('','ショッピング'); { const g=el('div','shop'); b.i.forEach(x=>{ const c=el('div','it'); c.append(el('div','em',x.e), el('div','nm',x.n), el('div','pr',x.p), el('div','st',x.s)); g.appendChild(c); }); d.appendChild(g); } break;
-      case 'map': d=blk('map','地図・お店'); { const m=el('div','m'); b.pins.forEach(x=>{ const i=el('i',null,'📍'); i.style.left=x[0]+'%'; i.style.top=x[1]+'%'; m.appendChild(i); }); d.appendChild(m); b.i.forEach(x=>{ const l=el('div','pl',x.n); l.appendChild(el('span',null,x.d)); d.appendChild(l); }); } break;
+      case 'map': d=blk('map','地図・お店'); { const m=el('div','m'); b.pins.forEach(x=>{ const i=el('i',null,'◆'); i.style.left=x[0]+'%'; i.style.top=x[1]+'%'; m.appendChild(i); }); d.appendChild(m); b.i.forEach(x=>{ const l=el('div','pl',x.n); l.appendChild(el('span',null,x.d)); d.appendChild(l); }); } break;
       case 'wx': d=blk('','天気'); { const x=el('div','wx'); const t=el('div'); t.append(el('div','d',b.d), el('div','s',b.s)); x.append(el('div','e',b.e), t); d.appendChild(x); } break;
       case 'calc': d=blk('calc','計算'); d.append(el('div','ex',b.ex), el('div','an',b.an)); break;
       default: return null;
@@ -1324,7 +1324,7 @@ function msgEl(m, idx, last){
   else { const b = document.createElement('div'); b.className='bubble'; b.textContent = m.content; w.appendChild(b); }
   if(m.role==='assistant' && m.tokens){
     const meta = document.createElement('div'); meta.className='meta';
-    meta.innerHTML = '<span class="fire">🔥 '+m.tokens.toLocaleString()+' トークン消費</span>'+(m.model ? ' · '+esc(m.model)+' '+(EFFORT_LABEL[m.effort]||'') : '')+(m.plugin && m.plugin!=='ふつうの相づち' ? ' · '+esc(m.plugin) : '')+(m.mem ? ' · 💾 メモリに保存しました' : '');
+    meta.innerHTML = '<span class="fire">✹ '+m.tokens.toLocaleString()+' トークン消費</span>'+(m.model ? ' · '+esc(m.model)+' '+(EFFORT_LABEL[m.effort]||'') : '')+(m.plugin && m.plugin!=='ふつうの相づち' ? ' · '+esc(m.plugin) : '')+(m.mem ? ' · ▤ メモリに保存しました' : '');
     w.appendChild(meta);
   }
   const acts=document.createElement('div'); acts.className='acts';
@@ -1388,7 +1388,7 @@ function renderMsgs(){
   $('exportBtn').style.display = c && c.messages.length ? '' : 'none';
   if(!c){
     const x = hello(null);
-    box.innerHTML = '<div class="hello"><h1></h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>💬 Aizuchi</b><span>うーんと考えてうんと答えます</span></button><button data-t="search"><b>🔍 Kensaku</b><span>ちょっとだけいい感じに検索します</span></button><button data-t="code"><b>⌨️ tekitou code</b><span>それっぽいコードを、適当に書きます</span></button></div></div>';
+    box.innerHTML = '<div class="hello"><h1></h1><p>チャットの種類を選んでください。</p><div class="types"><button data-t="aizuchi"><b>● Aizuchi</b><span>うーんと考えてうんと答えます</span></button><button data-t="search"><b>◎ Kensaku</b><span>ちょっとだけいい感じに検索します</span></button><button data-t="code"><b>‹› tekitou code</b><span>それっぽいコードを、適当に書きます</span></button></div></div>';
     box.querySelector('h1').textContent = x.h;
     box.querySelectorAll('.types button').forEach(b=>b.onclick=()=>newChat(b.dataset.t));
     return;
@@ -1668,7 +1668,7 @@ function mkResults(q){
     map: ()=>({t:'map', pins:[0,1,2].map(()=>[10+Math.random()*80, 40+Math.random()*50]), i:shuffle(S_PLACE).slice(0,3).map(x=>({n:f(x), d:(Math.random()*4+.1).toFixed(1)+' km'}))})
   };
   const blocks = [];
-  if(/天気|気温|雨|晴れ|weather/i.test(q)) blocks.push({t:'wx', e:pick(['☀️','⛅','☁️','🌧️','🌈']), d:R(35)+'°C', s:pick(['降水確率 '+R(9)*10+'%','たぶん晴れ','体感はだいたい暑い','傘はあってもなくても'])});
+  if(/天気|気温|雨|晴れ|weather/i.test(q)) blocks.push({t:'wx', e:pick(['☼','◐','☁︎','☂︎','≋']), d:R(35)+'°C', s:pick(['降水確率 '+R(9)*10+'%','たぶん晴れ','体感はだいたい暑い','傘はあってもなくても'])});
   const m = q.replace(/[＋－×÷]/g,c=>({'＋':'+','－':'-','×':'*','÷':'/'}[c])).match(/^\s*(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)\s*=?\s*$/);
   if(m){ const a=+m[1], b=+m[3], v = m[2]==='+'?a+b : m[2]==='-'?a-b : m[2]==='*'?a*b : (b? a/b : NaN); const near = Number.isFinite(v) ? Math.round(v*(0.9+Math.random()*.2)*100)/100 : '？'; blocks.push({t:'calc', ex:q.trim()+' =', an:'だいたい '+near}); }
   if(!blocks.length && Math.random()<.45) blocks.push(gen.def());
@@ -1793,76 +1793,76 @@ const streakDays = ()=>{ let n=0; const d=new Date(); if(!(state.daily[dayKey(d)
 const maxDaily = ()=>Math.max(0,...Object.values(state.daily||{}).map(Number));
 const langCount = ()=>Object.keys(state.langs||{}).length;
 const ACH = [
-  {id:'first', icon:'🌱', name:'はじめての相づち', desc:'はじめて話しかける', ok:()=>S('msgs')>=1},
-  {id:'ten', icon:'💬', name:'うんうん10回', desc:'10回話しかける', ok:()=>S('msgs')>=10},
-  {id:'hundred', icon:'🗣️', name:'うんうん100回', desc:'100回話しかける', ok:()=>S('msgs')>=100},
-  {id:'tok1', icon:'🔥', name:'1万トークン', desc:'累計1万トークンを消費', ok:()=>totalTok()>=1e4},
-  {id:'tok2', icon:'🌋', name:'100万トークン', desc:'累計100万トークンを消費', ok:()=>totalTok()>=1e6},
-  {id:'tok3', icon:'☄️', name:'1億トークン', desc:'累計1億トークンを消費', ok:()=>totalTok()>=1e8},
-  {id:'night', icon:'🌙', name:'夜ふかしさん', desc:'深夜0〜5時に話しかける', ok:()=>S('night')>=1},
-  {id:'search', icon:'🔍', name:'はじめての検索', desc:'Kensakuで検索する', ok:()=>S('search')>=1},
-  {id:'code', icon:'⌨️', name:'適当エンジニア', desc:'tekitou codeでコードを書かせる', ok:()=>S('code')>=1},
-  {id:'regen', icon:'🔁', name:'納得いかない', desc:'返事を3回やり直す', ok:()=>S('regen')>=3},
-  {id:'edit', icon:'✏️', name:'言い直し', desc:'発言を編集して送り直す', ok:()=>S('edits')>=1},
-  {id:'skip', icon:'⏩', name:'せっかち', desc:'考えるのを省略する', ok:()=>S('skips')>=1},
-  {id:'plug', icon:'🧩', name:'返事の着せ替え', desc:'プラグインをつなぐ', ok:()=>Object.keys(state.plugins.enabled).some(k=>k!=='std' && state.plugins.enabled[k])},
-  {id:'voice', icon:'🎙️', name:'声を出した', desc:'音声入力を使う', ok:()=>S('voice')>=1},
-  {id:'file', icon:'📎', name:'読んだふり', desc:'ファイルを添付する', ok:()=>S('files')>=1},
-  {id:'fb', icon:'👍', name:'ひとこと評価', desc:'返事を評価する', ok:()=>S('up')+S('down')>=1},
-  {id:'mem', icon:'💾', name:'覚えさせた', desc:'「覚えて」と話しかける', ok:()=>S('mem')>=1},
-  {id:'exp', icon:'📦', name:'持ち帰り', desc:'チャットを書き出す', ok:()=>S('exports')>=1},
-  {id:'high', icon:'🧠', name:'本気を出した', desc:'Highで話しかける', ok:()=>S('high')>=1},
-  {id:'call', icon:'📞', name:'電話デビュー', desc:'通話モードを使う', ok:()=>S('call')>=1},
-  {id:'call5', icon:'☎️', name:'長電話', desc:'通話を合計5分する', ok:()=>S('callsec')>=300},
-  {id:'call60', icon:'📱', name:'電話魔', desc:'通話を合計1時間する', ok:()=>S('callsec')>=3600},
-  {id:'bc100', icon:'🎧', name:'相づち名人', desc:'通話で相づちを100回もらう', ok:()=>S('bc')>=100},
-  {id:'god', icon:'👑', name:'ゴッド降臨', desc:'ウン・ゴッドを使う', ok:()=>S('god')>=1},
-  {id:'m500', icon:'📣', name:'常連さん', desc:'500回話しかける', ok:()=>S('msgs')>=500},
-  {id:'m1000', icon:'🏆', name:'千本うんうん', desc:'1000回話しかける', ok:()=>S('msgs')>=1000},
-  {id:'tok4', icon:'🚀', name:'1000万トークン', desc:'累計1000万トークンを消費', ok:()=>totalTok()>=1e7},
-  {id:'tok5', icon:'🌌', name:'100億トークン', desc:'累計100億トークンを消費', ok:()=>totalTok()>=1e10},
-  {id:'tok6', icon:'🪐', name:'1兆トークン', desc:'累計1兆トークンを消費', ok:()=>totalTok()>=1e12},
-  {id:'d1', icon:'📈', name:'今日はよく使った', desc:'1日で10万トークンを消費', ok:()=>maxDaily()>=1e5},
-  {id:'d2', icon:'🎇', name:'使いすぎの日', desc:'1日で100万トークンを消費', ok:()=>maxDaily()>=1e6},
-  {id:'s10', icon:'🕵️', name:'検索の達人', desc:'Kensakuで10回検索する', ok:()=>S('search')>=10},
-  {id:'c10', icon:'👨‍💻', name:'適当コードの達人', desc:'tekitou codeを10回使う', ok:()=>S('code')>=10},
-  {id:'trio', icon:'🎪', name:'三刀流', desc:'Aizuchi・Kensaku・Codeをぜんぶ使う', ok:()=>S('search')>=1&&S('code')>=1&&S('msgs')>S('search')+S('code')},
-  {id:'l5', icon:'🌍', name:'多言語エンジニア', desc:'5つの言語でコードを書かせる', ok:()=>langCount()>=5},
-  {id:'l12', icon:'🗺️', name:'言語コレクター', desc:'12の言語でコードを書かせる', ok:()=>langCount()>=12},
-  {id:'l22', icon:'🌈', name:'全言語制覇', desc:'22の言語すべてでコードを書かせる', ok:()=>langCount()>=22},
-  {id:'cp1', icon:'📋', name:'コピペの民', desc:'返事をコピーする', ok:()=>S('copies')>=1},
-  {id:'cp10', icon:'⌨️', name:'Ctrl+C Ctrl+V', desc:'返事を10回コピーする', ok:()=>S('copies')>=10},
-  {id:'up5', icon:'😊', name:'褒め上手', desc:'返事を5回いいねする', ok:()=>S('up')>=5},
-  {id:'down1', icon:'🌶️', name:'辛口評価', desc:'返事に「よくない」をつける', ok:()=>S('down')>=1},
-  {id:'fb10', icon:'⭐', name:'評価マニア', desc:'返事を10回評価する', ok:()=>S('up')+S('down')>=10},
-  {id:'rg10', icon:'♻️', name:'やり直しの鬼', desc:'返事を10回やり直す', ok:()=>S('regen')>=10},
-  {id:'sk10', icon:'💨', name:'超せっかち', desc:'考えるのを10回省略する', ok:()=>S('skips')>=10},
-  {id:'f5', icon:'🗂️', name:'資料もりもり', desc:'ファイルを5個添付する', ok:()=>S('files')>=5},
-  {id:'f20', icon:'📚', name:'読んだふりの達人', desc:'ファイルを20個添付する', ok:()=>S('files')>=20},
-  {id:'n10', icon:'🦉', name:'夜型人間', desc:'深夜0〜5時に10回話しかける', ok:()=>S('night')>=10},
-  {id:'morn', icon:'🌅', name:'早起きさん', desc:'朝5〜9時に話しかける', ok:()=>S('morning')>=1},
-  {id:'st3', icon:'📅', name:'三日続いた', desc:'3日連続で使う', ok:()=>streakDays()>=3},
-  {id:'st7', icon:'🗓️', name:'一週間うんうん', desc:'7日連続で使う', ok:()=>streakDays()>=7},
-  {id:'st14', icon:'🎖️', name:'二週間の習慣', desc:'14日連続で使う', ok:()=>streakDays()>=14},
-  {id:'hi10', icon:'💪', name:'常に本気', desc:'Highで10回話しかける', ok:()=>S('high')>=10},
-  {id:'god10', icon:'🔱', name:'神の常連', desc:'ウン・ゴッドで10回話しかける', ok:()=>S('god')>=10},
-  {id:'mem5', icon:'📝', name:'メモ魔', desc:'5回「覚えて」と話しかける', ok:()=>S('mem')>=5},
-  {id:'login', icon:'🔑', name:'ログインしてみた', desc:'ログインする（見せかけです）', ok:()=>!!state.ui.loggedIn},
-  {id:'plan', icon:'💎', name:'プラン変更', desc:'プランを変える（お支払いは不要です）', ok:()=>state.ui.plan && state.ui.plan!=='free'},
-  {id:'dark', icon:'🌑', name:'ダークサイド', desc:'テーマをブラックにする', ok:()=>state.ui.theme==='dark'},
-  {id:'bigf', icon:'🔎', name:'大きな文字', desc:'文字の大きさを「大」にする', ok:()=>state.ui.font==='l'},
-  {id:'pin', icon:'📌', name:'ピン留め', desc:'チャットをピン留めする', ok:()=>S('pin')>=1},
-  {id:'fold', icon:'🗃️', name:'整理整頓', desc:'チャットをフォルダに入れる', ok:()=>S('folder')>=1},
-  {id:'ren', icon:'🏷️', name:'名前をつけた', desc:'チャットの名前を変える', ok:()=>S('rename')>=1},
-  {id:'pmy', icon:'🛠️', name:'プラグイン職人', desc:'自分のプラグインを作る', ok:()=>(state.plugins.user||[]).length>=1 || !!(state.plugins.my||'').trim()},
-  {id:'longc', icon:'🧵', name:'長話', desc:'ひとつのチャットで40回やりとりする', ok:()=>state.chats.some(c=>c.messages.length>=40)},
-  {id:'chats10', icon:'🗒️', name:'話題が豊富', desc:'チャットを10個つくる', ok:()=>state.chats.length>=10},
-  {id:'unun', icon:'🤝', name:'うんで返す', desc:'AIに「うん」と話しかける', ok:()=>S('unun')>=1},
-  {id:'thx', icon:'🙏', name:'感謝の気持ち', desc:'AIにお礼を言う', ok:()=>S('thanks')>=1},
-  {id:'sorry', icon:'🙇', name:'ごめんなさい', desc:'AIにあやまる', ok:()=>S('sorry')>=1},
-  {id:'abort', icon:'✋', name:'やっぱりやめた', desc:'返事の途中で止める', ok:()=>S('abort')>=1},
-  {id:'route', icon:'🔗', name:'近道を使った', desc:'URLの #Code などから新しいチャットを開く', ok:()=>S('route')>=1},
-  {id:'longt', icon:'📜', name:'長文さん', desc:'200文字以上で話しかける', ok:()=>S('longtext')>=1}
+  {id:'first', icon:'★', name:'はじめての相づち', desc:'はじめて話しかける', ok:()=>S('msgs')>=1},
+  {id:'ten', icon:'☆', name:'うんうん10回', desc:'10回話しかける', ok:()=>S('msgs')>=10},
+  {id:'hundred', icon:'◆', name:'うんうん100回', desc:'100回話しかける', ok:()=>S('msgs')>=100},
+  {id:'tok1', icon:'◇', name:'1万トークン', desc:'累計1万トークンを消費', ok:()=>totalTok()>=1e4},
+  {id:'tok2', icon:'●', name:'100万トークン', desc:'累計100万トークンを消費', ok:()=>totalTok()>=1e6},
+  {id:'tok3', icon:'○', name:'1億トークン', desc:'累計1億トークンを消費', ok:()=>totalTok()>=1e8},
+  {id:'night', icon:'◎', name:'夜ふかしさん', desc:'深夜0〜5時に話しかける', ok:()=>S('night')>=1},
+  {id:'search', icon:'◉', name:'はじめての検索', desc:'Kensakuで検索する', ok:()=>S('search')>=1},
+  {id:'code', icon:'▲', name:'適当エンジニア', desc:'tekitou codeでコードを書かせる', ok:()=>S('code')>=1},
+  {id:'regen', icon:'△', name:'納得いかない', desc:'返事を3回やり直す', ok:()=>S('regen')>=3},
+  {id:'edit', icon:'▼', name:'言い直し', desc:'発言を編集して送り直す', ok:()=>S('edits')>=1},
+  {id:'skip', icon:'▽', name:'せっかち', desc:'考えるのを省略する', ok:()=>S('skips')>=1},
+  {id:'plug', icon:'■', name:'返事の着せ替え', desc:'プラグインをつなぐ', ok:()=>Object.keys(state.plugins.enabled).some(k=>k!=='std' && state.plugins.enabled[k])},
+  {id:'voice', icon:'□', name:'声を出した', desc:'音声入力を使う', ok:()=>S('voice')>=1},
+  {id:'file', icon:'▣', name:'読んだふり', desc:'ファイルを添付する', ok:()=>S('files')>=1},
+  {id:'fb', icon:'▤', name:'ひとこと評価', desc:'返事を評価する', ok:()=>S('up')+S('down')>=1},
+  {id:'mem', icon:'▥', name:'覚えさせた', desc:'「覚えて」と話しかける', ok:()=>S('mem')>=1},
+  {id:'exp', icon:'▦', name:'持ち帰り', desc:'チャットを書き出す', ok:()=>S('exports')>=1},
+  {id:'high', icon:'▧', name:'本気を出した', desc:'Highで話しかける', ok:()=>S('high')>=1},
+  {id:'call', icon:'▨', name:'電話デビュー', desc:'通話モードを使う', ok:()=>S('call')>=1},
+  {id:'call5', icon:'▩', name:'長電話', desc:'通話を合計5分する', ok:()=>S('callsec')>=300},
+  {id:'call60', icon:'◐', name:'電話魔', desc:'通話を合計1時間する', ok:()=>S('callsec')>=3600},
+  {id:'bc100', icon:'◑', name:'相づち名人', desc:'通話で相づちを100回もらう', ok:()=>S('bc')>=100},
+  {id:'god', icon:'◒', name:'ゴッド降臨', desc:'ウン・ゴッドを使う', ok:()=>S('god')>=1},
+  {id:'m500', icon:'◓', name:'常連さん', desc:'500回話しかける', ok:()=>S('msgs')>=500},
+  {id:'m1000', icon:'◔', name:'千本うんうん', desc:'1000回話しかける', ok:()=>S('msgs')>=1000},
+  {id:'tok4', icon:'◕', name:'1000万トークン', desc:'累計1000万トークンを消費', ok:()=>totalTok()>=1e7},
+  {id:'tok5', icon:'◖', name:'100億トークン', desc:'累計100億トークンを消費', ok:()=>totalTok()>=1e10},
+  {id:'tok6', icon:'◗', name:'1兆トークン', desc:'累計1兆トークンを消費', ok:()=>totalTok()>=1e12},
+  {id:'d1', icon:'◘', name:'今日はよく使った', desc:'1日で10万トークンを消費', ok:()=>maxDaily()>=1e5},
+  {id:'d2', icon:'◙', name:'使いすぎの日', desc:'1日で100万トークンを消費', ok:()=>maxDaily()>=1e6},
+  {id:'s10', icon:'◚', name:'検索の達人', desc:'Kensakuで10回検索する', ok:()=>S('search')>=10},
+  {id:'c10', icon:'◛', name:'適当コードの達人', desc:'tekitou codeを10回使う', ok:()=>S('code')>=10},
+  {id:'trio', icon:'◜', name:'三刀流', desc:'Aizuchi・Kensaku・Codeをぜんぶ使う', ok:()=>S('search')>=1&&S('code')>=1&&S('msgs')>S('search')+S('code')},
+  {id:'l5', icon:'◝', name:'多言語エンジニア', desc:'5つの言語でコードを書かせる', ok:()=>langCount()>=5},
+  {id:'l12', icon:'◞', name:'言語コレクター', desc:'12の言語でコードを書かせる', ok:()=>langCount()>=12},
+  {id:'l22', icon:'◟', name:'全言語制覇', desc:'22の言語すべてでコードを書かせる', ok:()=>langCount()>=22},
+  {id:'cp1', icon:'◠', name:'コピペの民', desc:'返事をコピーする', ok:()=>S('copies')>=1},
+  {id:'cp10', icon:'◡', name:'Ctrl+C Ctrl+V', desc:'返事を10回コピーする', ok:()=>S('copies')>=10},
+  {id:'up5', icon:'◢', name:'褒め上手', desc:'返事を5回いいねする', ok:()=>S('up')>=5},
+  {id:'down1', icon:'◣', name:'辛口評価', desc:'返事に「よくない」をつける', ok:()=>S('down')>=1},
+  {id:'fb10', icon:'◤', name:'評価マニア', desc:'返事を10回評価する', ok:()=>S('up')+S('down')>=10},
+  {id:'rg10', icon:'◥', name:'やり直しの鬼', desc:'返事を10回やり直す', ok:()=>S('regen')>=10},
+  {id:'sk10', icon:'♪', name:'超せっかち', desc:'考えるのを10回省略する', ok:()=>S('skips')>=10},
+  {id:'f5', icon:'♫', name:'資料もりもり', desc:'ファイルを5個添付する', ok:()=>S('files')>=5},
+  {id:'f20', icon:'♬', name:'読んだふりの達人', desc:'ファイルを20個添付する', ok:()=>S('files')>=20},
+  {id:'n10', icon:'✦', name:'夜型人間', desc:'深夜0〜5時に10回話しかける', ok:()=>S('night')>=10},
+  {id:'morn', icon:'✧', name:'早起きさん', desc:'朝5〜9時に話しかける', ok:()=>S('morning')>=1},
+  {id:'st3', icon:'✩', name:'三日続いた', desc:'3日連続で使う', ok:()=>streakDays()>=3},
+  {id:'st7', icon:'✪', name:'一週間うんうん', desc:'7日連続で使う', ok:()=>streakDays()>=7},
+  {id:'st14', icon:'✫', name:'二週間の習慣', desc:'14日連続で使う', ok:()=>streakDays()>=14},
+  {id:'hi10', icon:'✬', name:'常に本気', desc:'Highで10回話しかける', ok:()=>S('high')>=10},
+  {id:'god10', icon:'✭', name:'神の常連', desc:'ウン・ゴッドで10回話しかける', ok:()=>S('god')>=10},
+  {id:'mem5', icon:'✮', name:'メモ魔', desc:'5回「覚えて」と話しかける', ok:()=>S('mem')>=5},
+  {id:'login', icon:'✯', name:'ログインしてみた', desc:'ログインする（見せかけです）', ok:()=>!!state.ui.loggedIn},
+  {id:'plan', icon:'✰', name:'プラン変更', desc:'プランを変える（お支払いは不要です）', ok:()=>state.ui.plan && state.ui.plan!=='free'},
+  {id:'dark', icon:'✱', name:'ダークサイド', desc:'テーマをブラックにする', ok:()=>state.ui.theme==='dark'},
+  {id:'bigf', icon:'✲', name:'大きな文字', desc:'文字の大きさを「大」にする', ok:()=>state.ui.font==='l'},
+  {id:'pin', icon:'✳', name:'ピン留め', desc:'チャットをピン留めする', ok:()=>S('pin')>=1},
+  {id:'fold', icon:'✴', name:'整理整頓', desc:'チャットをフォルダに入れる', ok:()=>S('folder')>=1},
+  {id:'ren', icon:'✵', name:'名前をつけた', desc:'チャットの名前を変える', ok:()=>S('rename')>=1},
+  {id:'pmy', icon:'✶', name:'プラグイン職人', desc:'自分のプラグインを作る', ok:()=>(state.plugins.user||[]).length>=1 || !!(state.plugins.my||'').trim()},
+  {id:'longc', icon:'✷', name:'長話', desc:'ひとつのチャットで40回やりとりする', ok:()=>state.chats.some(c=>c.messages.length>=40)},
+  {id:'chats10', icon:'✸', name:'話題が豊富', desc:'チャットを10個つくる', ok:()=>state.chats.length>=10},
+  {id:'unun', icon:'✹', name:'うんで返す', desc:'AIに「うん」と話しかける', ok:()=>S('unun')>=1},
+  {id:'thx', icon:'✺', name:'感謝の気持ち', desc:'AIにお礼を言う', ok:()=>S('thanks')>=1},
+  {id:'sorry', icon:'✻', name:'ごめんなさい', desc:'AIにあやまる', ok:()=>S('sorry')>=1},
+  {id:'abort', icon:'✼', name:'やっぱりやめた', desc:'返事の途中で止める', ok:()=>S('abort')>=1},
+  {id:'route', icon:'✽', name:'近道を使った', desc:'URLの #Code などから新しいチャットを開く', ok:()=>S('route')>=1},
+  {id:'longt', icon:'✾', name:'長文さん', desc:'200文字以上で話しかける', ok:()=>S('longtext')>=1}
 ];
 function checkAch(){
   const got=[];
@@ -1876,7 +1876,7 @@ function openStats(){
   const b=$('sBody'); b.innerHTML='';
   const sum=document.createElement('div'); sum.className='hint';
   sum.style.fontSize='14px'; sum.style.color='var(--ink)'; sum.style.lineHeight='1.9'; sum.style.whiteSpace='pre-line';
-  sum.textContent='今日の消費: '+today.toLocaleString()+' トークン（今日のランキング: 1位 / 1人中）\n累計: '+totalTok().toLocaleString()+' トークン\n話しかけた回数: '+S('msgs').toLocaleString()+' 回 ・ 👍 '+S('up')+' ・ 👎 '+S('down');
+  sum.textContent='今日の消費: '+today.toLocaleString()+' トークン（今日のランキング: 1位 / 1人中）\n累計: '+totalTok().toLocaleString()+' トークン\n話しかけた回数: '+S('msgs').toLocaleString()+' 回 ・ ▲ '+S('up')+' ・ ▼ '+S('down');
   b.appendChild(sum);
   const bars=document.createElement('div'); bars.className='bars';
   days.forEach(d=>{ const c=document.createElement('div'); c.innerHTML='<i></i><span></span>'; c.querySelector('i').style.height=Math.max(2,Math.round(d[1]/max*80))+'px'; c.querySelector('span').textContent=d[0]; c.title=d[1].toLocaleString()+' トークン'; bars.appendChild(c); });
@@ -2220,7 +2220,7 @@ function showLogin(){ $('lUser').value=''; $('lPass').value=''; setLoginMode('in
 function hideLogin(){ $('login').classList.remove('show'); }
 function updateAcct(){
   const on=!!state.ui.loggedIn;
-  $('acct').innerHTML = '<span>👤</span><span class="hide-m">&nbsp;'+(on ? OK_USER : 'ログイン')+'</span>';
+  $('acct').innerHTML = '<span>●</span><span class="hide-m">&nbsp;'+(on ? OK_USER : 'ログイン')+'</span>';
   $('acct').title = on ? 'ログイン中（クリックでログアウト）' : 'ログインする';
   $('logout').style.display = on ? '' : 'none'; $('loginLbl').style.display = on ? 'none' : '';
 }
@@ -2275,7 +2275,7 @@ function aizuchiSys(s){
   return s.sys + '\n\n【今回使える返事】最終的な出力は、次の中から1つだけ選んでください（上の例よりこちらを優先）。\n' + list.map(x=>'「'+x+'」').join('、');
 }
 function plugCount(){ const en = state.plugins.enabled; return allPlugins().filter(p=>en[p.id] && p.replies.length).length; }
-function updatePlugBtn(){ $('openPlug').textContent = '🧩 プラグイン ('+plugCount()+')'; }
+function updatePlugBtn(){ $('openPlug').textContent = '❖ プラグイン ('+plugCount()+')'; }
 
 const pdlg = $('pdlg');
 function plugMsg(t, ok){ const m=$('pMsg'); m.textContent=t||''; m.className='pmsg '+(t?(ok?'ok':'ng'):''); }
