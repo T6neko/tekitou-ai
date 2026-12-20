@@ -2555,14 +2555,14 @@ function callSay(text, quiet){
   CALL.last.push(text); if(CALL.last.length>3) CALL.last.shift();
   const cap = $('cCap'); cap.textContent = text; cap.classList.add('on'); clearTimeout(CALL.capT); CALL.capT = setTimeout(()=>cap.classList.remove('on'), 1400);
   const files = CALL.clips && CALL.clips[text];
-  CALL.playing = true; CALL.playEnd = performance.now()+900;
+  CALL.playing = true; CALL.playEnd = performance.now()+900; CALL.playMax = performance.now()+text.length*450+900;
   const done = ()=>{ CALL.playing = false; CALL.playEnd = performance.now()+250; };
   try{
     if(files && files.length){
       const a = new Audio('voice/'+files[Math.floor(Math.random()*files.length)]);
       a.volume = quiet ? .45 : .85; a.playbackRate = .95+Math.random()*.12; a.onended = done; a.onerror = done; a.play().catch(done);
     } else if(window.speechSynthesis){
-      speechSynthesis.cancel();
+      speechSynthesis.cancel(); try{ speechSynthesis.resume(); }catch(e){}
       const u = new SpeechSynthesisUtterance(text); u.lang='ja-JP'; const v = jaVoice(); if(v) u.voice = v;
       u.rate = .9+Math.random()*.4; u.pitch = .85+Math.random()*.4; u.volume = quiet ? .45 : .85;
       u.onend = done; u.onerror = done; speechSynthesis.speak(u);
@@ -2603,12 +2603,15 @@ async function startCall(){
     let acc = 0, cnt = 0; for(let i=b0;i<=b1;i++){ if(isFinite(fdb[i])){ acc += Math.pow(10, fdb[i]/10); cnt++; } }
     const db = (CALL.muted || !cnt) ? -120 : 10*Math.log10(acc/cnt+1e-12);
     if(db < CALL.floorDb+6) CALL.floorDb = CALL.floorDb*.96 + Math.max(-100, db)*.04;   // まわりの音の大きさを学習
+    if(CALL.playing && now > CALL.playMax) CALL.playing = false;   // 読み上げの終了通知が来なくても、止まったままにしない
     const own = CALL.playing || now < CALL.playEnd;
-    const thr = Math.max(CALL.floorDb + (own ? 26 : 14), own ? -45 : -60);          // 自分の声が流れている間は、より大きい声だけ拾う
-    const voice = db > thr;
+    const thr = CALL.floorDb + (own ? 22 : 10);          // 自分の声が流れている間は、より大きい声だけ拾う
+    const voice = now-CALL.t0 > 900 && db > thr;
+    if(voice && !own) CALL.floorDb += (db-CALL.floorDb)*.0004;   // 長く話していても、ゆっくりまわりの音に合わせる
+    CALL.dbg = Math.round(db)+' / '+Math.round(thr);
     if(voice){
       CALL.vFrames++;
-      if(!CALL.inSeg && CALL.vFrames>=4){ CALL.inSeg = true; CALL.segStart = now; CALL.segBC = 0; CALL.lastBC = now; CALL.nextGap = 2800+Math.random()*2700; CALL.runStart = now; CALL.pauseDone = false; }
+      if(!CALL.inSeg && CALL.vFrames>=4){ CALL.inSeg = true; CALL.segStart = now; CALL.segBC = 0; CALL.lastBC = now; CALL.nextGap = 1600+Math.random()*1500; CALL.runStart = now; CALL.pauseDone = false; }
       if(CALL.inSeg){
         if(now-CALL.lastVoice > 160){ CALL.runStart = now; }       // 新しいひと息のはじまり
         CALL.lastVoice = now; CALL.pauseDone = false;
