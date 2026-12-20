@@ -286,6 +286,21 @@
   .fprev audio{width:100%;min-width:260px}
   .fprev pre{margin:0;text-align:left;white-space:pre-wrap;word-break:break-word;font-size:12.5px;max-height:220px;overflow:auto;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;font-family:ui-monospace,Menlo,Consolas,monospace}
   .fprev iframe{width:min(420px,80vw);height:320px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  #call{position:fixed;inset:0;z-index:105;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+  #call[hidden]{display:none}
+  #call .cbox{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+  #call .cname{font-size:24px;font-family:Georgia,"Hiragino Mincho ProN",serif}
+  #call .cstat{font-size:14px;color:var(--sub);min-height:20px}
+  #call .ctime{font-size:30px;font-variant-numeric:tabular-nums;margin:4px 0 10px}
+  #call canvas{width:100%;max-width:360px;height:84px}
+  #call .ccap{height:44px;font-size:28px;opacity:0;transition:opacity .25s;margin-top:6px}
+  #call .ccap.on{opacity:1}
+  #call .ctok{font-size:12px;color:var(--sub);min-height:18px;margin-bottom:14px}
+  #call .cbtns{display:flex;gap:28px;align-items:center}
+  #call .cbtns button{border:0;border-radius:50%;width:56px;height:56px;font-size:22px;background:var(--hover);color:var(--ink);display:flex;align-items:center;justify-content:center}
+  #call .cbtns button.off{background:var(--ink);color:var(--bg);opacity:.5}
+  #call .cbtns #cEnd{width:72px;height:72px;background:#d9382f}
+  #call .cnote{font-size:12px;color:var(--sub);margin-top:22px;line-height:1.6}
   #login{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
   #login.show{display:flex}
   .lbox{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
@@ -431,6 +446,7 @@
   <header>
     <button id="menu" title="メニュー">☰</button>
     <div id="title"></div>
+    <button class="hbtn" id="callBtn" title="通話（相づちだけ返します）"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
     <button class="hbtn acct" id="acct" title="アカウント"></button>
     <button class="hbtn" id="exportBtn" title="このチャットを書き出す" style="display:none"></button>
   </header>
@@ -462,6 +478,16 @@
 <div id="emenu" hidden></div>
 <div id="toast"></div>
 
+<div id="call" hidden><div class="cbox">
+  <div class="cname">うんうんAI</div>
+  <div class="cstat" id="cStat">発信中…</div>
+  <div class="ctime" id="cTime">00:00</div>
+  <canvas id="cWave" width="600" height="140"></canvas>
+  <div class="ccap" id="cCap"></div>
+  <div class="ctok" id="cTok"></div>
+  <div class="cbtns"><button id="cMute" title="ミュート">🎙️</button><button id="cEnd" title="通話を終える"><svg viewBox="0 0 24 24" width="30" height="30" style="transform:rotate(135deg)"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button></div>
+  <p class="cnote">音声は端末の外へ送らず、録音もしません。返事は「うん」などの相づちだけです。</p>
+</div></div>
 <div id="login"><button class="lclose" id="lClose2" title="あとでする">✕</button><div class="lbox">
   <svg viewBox="0 0 32 32" width="34" height="34"><path d="M6 5h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H16l-7 6v-6H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="#c96442"/><circle cx="10" cy="14" r="2" fill="#fff"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="22" cy="14" r="2" fill="#fff"/></svg>
   <h1>うんうんAI</h1>
@@ -1786,6 +1812,10 @@ const ACH = [
   {id:'mem', icon:'💾', name:'覚えさせた', desc:'「覚えて」と話しかける', ok:()=>S('mem')>=1},
   {id:'exp', icon:'📦', name:'持ち帰り', desc:'チャットを書き出す', ok:()=>S('exports')>=1},
   {id:'high', icon:'🧠', name:'本気を出した', desc:'Highで話しかける', ok:()=>S('high')>=1},
+  {id:'call', icon:'📞', name:'電話デビュー', desc:'通話モードを使う', ok:()=>S('call')>=1},
+  {id:'call5', icon:'☎️', name:'長電話', desc:'通話を合計5分する', ok:()=>S('callsec')>=300},
+  {id:'call60', icon:'📱', name:'電話魔', desc:'通話を合計1時間する', ok:()=>S('callsec')>=3600},
+  {id:'bc100', icon:'🎧', name:'相づち名人', desc:'通話で相づちを100回もらう', ok:()=>S('bc')>=100},
   {id:'god', icon:'👑', name:'ゴッド降臨', desc:'ウン・ゴッドを使う', ok:()=>S('god')>=1},
   {id:'m500', icon:'📣', name:'常連さん', desc:'500回話しかける', ok:()=>S('msgs')>=500},
   {id:'m1000', icon:'🏆', name:'千本うんうん', desc:'1000回話しかける', ok:()=>S('msgs')>=1000},
@@ -2503,6 +2533,135 @@ buildSegs();
 applyTheme(); applyFont(); updatePlugBtn(); updateAcct();
 if(!state.current && state.chats.length) state.current = state.chats[0].id;
 render();
+/* ---------- 通話モード（相づちだけ返す。音声は端末の外へ送らず、録音もしません） ---------- */
+const BC = [  // [ことば, 出やすさ, 種類 s=短い / l=少し長い]
+  ['うん',4,'s'],['うんうん',3,'s'],['はい',2.5,'s'],['ええ',1.5,'s'],['うーん',1,'s'],['ふーん',1.2,'s'],['そっか',1.5,'s'],['あー',1,'s'],
+  ['なるほど',2,'l'],['へえ',1.5,'l'],['そうなんだ',1.5,'l'],['ほう',.8,'l'],['たしかに',1,'l'],['うんうん、うん',.8,'l'],['そうだね',1,'l']];
+const BC_ASK = ['うん？','それで？','…うん','うん、それで？','聞いてるよ'];
+const CALL = {on:false, last:[], clips:null};
+const mmss = t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+function callPick(kind){
+  let pool = BC.filter(b=>(!kind || b[2]===kind) && !CALL.last.includes(b[0]));
+  if(!pool.length) pool = BC.filter(b=>!CALL.last.includes(b[0]));
+  let r = Math.random()*pool.reduce((a,b)=>a+b[1],0);
+  for(const b of pool){ r -= b[1]; if(r<=0) return b[0]; }
+  return pool[0][0];
+}
+function jaVoice(){
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const ja = vs.filter(v=>/^ja/i.test(v.lang));
+  return ja.find(v=>/Google|Nanami|Haruka|Kyoko|Ayumi|Sayaka|Mizuki|female|女/i.test(v.name)) || ja[0] || null;
+}
+function callSay(text, quiet){
+  CALL.last.push(text); if(CALL.last.length>3) CALL.last.shift();
+  const cap = $('cCap'); cap.textContent = text; cap.classList.add('on'); clearTimeout(CALL.capT); CALL.capT = setTimeout(()=>cap.classList.remove('on'), 1400);
+  const files = CALL.clips && CALL.clips[text];
+  CALL.playing = true; CALL.playEnd = performance.now()+900;
+  const done = ()=>{ CALL.playing = false; CALL.playEnd = performance.now()+250; };
+  try{
+    if(files && files.length){
+      const a = new Audio('voice/'+files[Math.floor(Math.random()*files.length)]);
+      a.volume = quiet ? .45 : .85; a.playbackRate = .95+Math.random()*.12; a.onended = done; a.onerror = done; a.play().catch(done);
+    } else if(window.speechSynthesis){
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang='ja-JP'; const v = jaVoice(); if(v) u.voice = v;
+      u.rate = .9+Math.random()*.4; u.pitch = .85+Math.random()*.4; u.volume = quiet ? .45 : .85;
+      u.onend = done; u.onerror = done; speechSynthesis.speak(u);
+    } else done();
+  }catch(e){ done(); }
+  track('bc'); 
+}
+async function startCall(){
+  if(CALL.on) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('このブラウザでは通話が使えません'); return; }
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
+  catch(e){ toast('マイクが使えませんでした。許可を確認してください'); return; }
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  Object.assign(CALL, {on:true, stream, ctx, an, t0:performance.now(), muted:false, playing:false, playEnd:0, last:[],
+    floor:.004, inSeg:false, segStart:0, lastVoice:0, lastBC:0, nextGap:3000, segBC:0, lastEvent:performance.now(), tokens:0, vFrames:0});
+  $('call').hidden = false; $('cStat').textContent = '接続中…'; $('cTok').textContent = ''; $('cMute').classList.remove('off'); $('cTime').textContent = '00:00';
+  try{ CALL.wake = await navigator.wakeLock?.request('screen'); }catch(e){}
+  if(CALL.clips===null){ CALL.clips = false; try{ const r = await fetch('voice/list.json',{cache:'no-store'}); if(r.ok) CALL.clips = await r.json(); }catch(e){} }
+  track('call'); checkAch();
+  setTimeout(()=>{ if(CALL.on){ $('cStat').textContent = '通話中'; callSay('はい', false); } }, 1200);
+  const buf = new Float32Array(an.fftSize), fq = new Uint8Array(an.frequencyBinCount);
+  const cv = $('cWave'), g = cv.getContext('2d');
+  CALL.tick = setInterval(()=>{
+    if(!CALL.on) return;
+    const now = performance.now();
+    an.getFloatTimeDomainData(buf);
+    let sum = 0; for(let i=0;i<buf.length;i++) sum += buf[i]*buf[i];
+    const rms = CALL.muted ? 0 : Math.sqrt(sum/buf.length);
+    CALL.level = rms;
+    if(rms < CALL.floor*1.6) CALL.floor = Math.max(.0015, CALL.floor*.97 + rms*.03);   // まわりの音の大きさを学習
+    const thr = Math.max(CALL.floor*3.2, .012);
+    const voice = rms > thr && !(CALL.playing || now < CALL.playEnd) || (CALL.inSeg && rms > thr);
+    if(voice){
+      CALL.vFrames++; CALL.lastVoice = now;
+      if(!CALL.inSeg && CALL.vFrames>=3){ CALL.inSeg = true; CALL.segStart = now; CALL.segBC = 0; CALL.lastBC = now; CALL.nextGap = 2500+Math.random()*2000; }
+      // 長く話し続けているときは、声に重ねて小さく返す
+      if(CALL.inSeg && now-CALL.lastBC > 7000 && !CALL.playing){ CALL.lastBC = now; CALL.segBC++; CALL.nextGap = 3000+Math.random()*2500; callSay(callPick('s'), true); }
+    } else {
+      CALL.vFrames = 0;
+      if(CALL.inSeg){
+        const sil = now-CALL.lastVoice, dur = CALL.lastVoice-CALL.segStart;
+        if(sil>=220 && sil<650 && now-CALL.lastBC >= CALL.nextGap && dur>=1500 && !CALL.playing){
+          CALL.lastBC = now; CALL.segBC++; CALL.nextGap = 3000+Math.random()*2500;
+          const w = callPick('s'); setTimeout(()=>{ if(CALL.on) callSay(w, true); }, 60+Math.random()*140);
+        }
+        if(sil>=800){
+          CALL.inSeg = false; CALL.lastEvent = now;
+          if(dur>=900 && CALL.segBC===0 && !CALL.playing){ const w = callPick(dur>3500 ? 'l' : null); setTimeout(()=>{ if(CALL.on) callSay(w, false); }, 120+Math.random()*220); }
+        }
+      } else if(now-CALL.lastEvent > 7000+Math.random()*3000 && !CALL.playing){
+        CALL.lastEvent = now; callSay(pick(BC_ASK), false);
+      }
+    }
+  }, 40);
+  CALL.sec = setInterval(()=>{
+    if(!CALL.on) return;
+    $('cTime').textContent = mmss((performance.now()-CALL.t0)/1000);
+    const m = FAKE_MODELS[state.ui.model] || FAKE_MODELS[1], n = Math.round(m.rate*(.15+Math.random()*.25));
+    CALL.tokens += n; state.fakeTotal = (state.fakeTotal||0)+n; addDaily(n);
+    $('cTok').textContent = '消費トークン '+CALL.tokens.toLocaleString();
+    $('totTok').textContent = state.fakeTotal.toLocaleString();
+  }, 1000);
+  const draw = ()=>{
+    if(!CALL.on) return;
+    an.getByteFrequencyData(fq);
+    const W = cv.width, H = cv.height, N = 36; g.clearRect(0,0,W,H);
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c96442';
+    const ai = CALL.playing;
+    for(let i=0;i<N;i++){
+      const v = ai ? (.25+.65*Math.abs(Math.sin(performance.now()/130+i*.7))) : Math.min(1, (fq[2+i*2]||0)/200);
+      const h = Math.max(4, v*H*.9), x = (i+.5)*W/N;
+      g.fillStyle = ai ? accent : 'rgba(128,128,128,.55)'; g.beginPath(); g.roundRect ? g.roundRect(x-5, H/2-h/2, 10, h, 5) : g.rect(x-5, H/2-h/2, 10, h); g.fill();
+    }
+    $('cStat').textContent = CALL.muted ? 'ミュート中' : ai ? 'うんと答えています' : (CALL.inSeg ? '聞いています…' : '通話中');
+    CALL.raf = requestAnimationFrame(draw);
+  };
+  draw();
+}
+function endCall(){
+  if(!CALL.on) return;
+  CALL.on = false; clearInterval(CALL.tick); clearInterval(CALL.sec); cancelAnimationFrame(CALL.raf);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  try{ CALL.stream.getTracks().forEach(t=>t.stop()); CALL.ctx.close(); }catch(e){}
+  try{ CALL.wake && CALL.wake.release(); }catch(e){}
+  const secs = Math.round((performance.now()-CALL.t0)/1000);
+  $('call').hidden = true; track('callsec', secs); save(); checkAch();
+  toast('通話を終了しました（'+mmss(secs)+'・'+CALL.tokens.toLocaleString()+' トークン）');
+}
+$('callBtn').onclick = startCall;
+$('cEnd').onclick = endCall;
+$('cMute').onclick = ()=>{ CALL.muted = !CALL.muted; CALL.stream.getAudioTracks().forEach(t=>t.enabled = !CALL.muted); $('cMute').classList.toggle('off', CALL.muted); };
+window.addEventListener('pagehide', ()=>{ if(CALL.on) endCall(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && CALL.on) endCall(); });
+if(window.speechSynthesis) speechSynthesis.getVoices();
+if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) $('callBtn').style.display='none';
+
 /* ---------- URLから新しいチャットを開く: #new #Aizuchi #Kensaku #Code（/new /Aizuchi /Kensaku /Code でも可） ---------- */
 const ROUTES = {new:'', aizuchi:'aizuchi', kensaku:'search', search:'search', code:'code', 'tekitou-code':'code'};
 function routeKey(){
