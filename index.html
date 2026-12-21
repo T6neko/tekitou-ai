@@ -2633,8 +2633,10 @@ async function startCall(){
           // ひと息ついた切れ目で返す（声の長さが短すぎる切れ目では返さない）
           if(sil>=140 && run>=500 && dur>=1200 && now-CALL.lastBC >= CALL.nextGap){
             CALL.pauseDone = true; CALL.lastBC = now; CALL.segBC++; CALL.nextGap = 2800+Math.random()*2700; callSay(callPick('s'), true);
-          } else if(sil>=320 && CALL.segBC===0 && dur>=700){
+          } else if(sil>=320 && CALL.segBC===0 && dur>=400){
             CALL.pauseDone = true; CALL.lastBC = now; CALL.segBC++; callSay(callPick(dur>3500 ? 'l' : null), false);   // 短い発話は、言い終わりにすぐ返す
+          } else if(sil>=450 && CALL.segBC>0 && CALL.lastVoice-CALL.lastBC>=1200){
+            CALL.pauseDone = true; CALL.lastBC = now; CALL.segBC++; callSay(callPick('l'), false);   // 途中で返したあとも、言い終わりにはもう一度返す
           }
         }
         if(sil>=900){ CALL.inSeg = false; CALL.lastEvent = now; }
